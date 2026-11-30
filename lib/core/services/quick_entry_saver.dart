@@ -220,6 +220,14 @@ class QuickEntrySaver {
         );
       }
 
+      if (amount > maxQuickAmount) {
+        return const QuickSaveResult(
+          ok: false,
+          title: 'Nominal terlalu besar',
+          body: 'Maksimal Rp 100.000.000.000 per transaksi.',
+        );
+      }
+
       final cats = await _cacheFirst(user.collection('categories'));
       final ofType = cats.docs
           .where((d) => EntryType.parse(d.data()['type'] as String?) == type)
@@ -269,7 +277,7 @@ class QuickEntrySaver {
         }
       }
 
-      await TransactionRepository(db).add(
+      final confirmed = await TransactionRepository(db).addConfirmed(
         uid,
         type: type,
         amount: amount,
@@ -280,6 +288,14 @@ class QuickEntrySaver {
       );
 
       final sign = type == EntryType.income ? '+' : '-';
+      if (!confirmed) {
+        return QuickSaveResult(
+          ok: true,
+          title: 'Disimpan di HP',
+          body:
+              '$note · $sign${_rupiah(amount)} — akan dikirim saat online.',
+        );
+      }
       return QuickSaveResult(
         ok: true,
         title: 'Tersimpan ✓',

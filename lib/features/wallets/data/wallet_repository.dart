@@ -110,6 +110,9 @@ class WalletRepository {
       await writeSafe(() => batch.commit());
     }
     final txCol = _user(uid).collection('transactions');
+    // Dokumen yang sudah pernah diproses: kalau muncul lagi berarti commit
+    // sebelumnya gagal (mis. ditolak rules), jadi hentikan, jangan berputar.
+    final handled = <String>{};
     while (true) {
       final snap = await txCol
           .where('walletId', isEqualTo: id)
@@ -118,6 +121,11 @@ class WalletRepository {
       if (snap.docs.isEmpty) break;
       final batch = _db.batch();
       for (final d in snap.docs) {
+        if (!handled.add(d.id)) {
+          throw const AppException(
+            'Gagal melepas transaksi dari dompet ini. Periksa koneksi lalu coba lagi.',
+          );
+        }
         batch.update(d.reference, {'walletId': FieldValue.delete()});
       }
       await writeSafe(() => batch.commit());

@@ -14,6 +14,9 @@ final _amountRe = RegExp(
 
 const _minPlainAmount = 1000;
 
+/// Batas nominal yang diterima Firestore rules (100 miliar).
+const maxQuickAmount = 100000000000;
+
 int? _value(String number, String? suffix) {
   final s = suffix?.toLowerCase();
   if (s == null) {
@@ -51,7 +54,9 @@ QuickEntry? parseQuickEntry(String input) {
       }
     }
   }
-  if (best == null || bestValue <= 0) return null;
+  if (best == null || bestValue <= 0 || bestValue > maxQuickAmount) {
+    return null;
+  }
 
   var note = (text.substring(0, best.start) + text.substring(best.end))
       .replaceAll(RegExp(r'\s+'), ' ')

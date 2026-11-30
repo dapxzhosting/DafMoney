@@ -113,6 +113,43 @@ class TransactionRepository {
     return ref.id;
   }
 
+  /// Seperti [add], tetapi menunggu konfirmasi server (maks [wait]) supaya
+  /// penolakan seperti permission-denied tidak ditelan diam-diam.
+  /// Mengembalikan true bila sudah terkonfirmasi, false bila masih antre
+  /// (mis. offline) dan akan dikirim otomatis saat online.
+  Future<bool> addConfirmed(
+    String uid, {
+    required EntryType type,
+    required int amount,
+    required String categoryId,
+    required String note,
+    required DateTime date,
+    String? walletId,
+    Duration wait = const Duration(seconds: 6),
+  }) async {
+    final ref = _col(uid).doc();
+    final future = ref.set({
+      'type': type.name,
+      'amount': amount,
+      'categoryId': categoryId,
+      'note': note,
+      'date': civilTimestamp(date),
+      'createdAt': FieldValue.serverTimestamp(),
+      if (walletId != null) 'walletId': walletId,
+    });
+    try {
+      await future.timeout(wait);
+      return true;
+    } on TimeoutException {
+      unawaited(
+        future.catchError((Object e, StackTrace st) {
+          reportError(e, st);
+        }),
+      );
+      return false;
+    }
+  }
+
   Future<void> update(
     String uid,
     String id, {

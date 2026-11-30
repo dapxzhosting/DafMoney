@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../providers/app_lock_providers.dart';
@@ -254,6 +255,49 @@ class _LockScreen extends StatelessWidget {
   }
 }
 
+/// Pembatas percobaan PIN yang disimpan permanen, jadi tidak reset saat
+/// aplikasi ditutup paksa. Tiap kelipatan 5 salah beruntun, jeda berlipat dua
+/// (30 dtk, 60 dtk, 2 mnt, ... maksimal 15 mnt). Reset saat PIN benar.
+class PinThrottle {
+  PinThrottle._();
+
+  static const _failsKey = 'app_pin_fail_count';
+  static const _untilKey = 'app_pin_blocked_until_ms';
+
+  static Duration blockFor(int fails) {
+    if (fails <= 0 || fails % 5 != 0) return Duration.zero;
+    final step = (fails ~/ 5) - 1;
+    final seconds = 30 * (1 << (step > 5 ? 5 : step));
+    return Duration(seconds: seconds > 900 ? 900 : seconds);
+  }
+
+  static Future<({int fails, DateTime? until})> load() async {
+    final p = await SharedPreferences.getInstance();
+    await p.reload();
+    final ms = p.getInt(_untilKey);
+    return (
+      fails: p.getInt(_failsKey) ?? 0,
+      until: ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms),
+    );
+  }
+
+  static Future<DateTime?> recordFailure(int fails) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(_failsKey, fails);
+    final d = blockFor(fails);
+    if (d == Duration.zero) return null;
+    final until = DateTime.now().add(d);
+    await p.setInt(_untilKey, until.millisecondsSinceEpoch);
+    return until;
+  }
+
+  static Future<void> reset() async {
+    final p = await SharedPreferences.getInstance();
+    await p.remove(_failsKey);
+    await p.remove(_untilKey);
+  }
+}
+
 class _PinEntry extends StatefulWidget {
   const _PinEntry({required this.verify, required this.onOk, this.length});
 
@@ -271,6 +315,20 @@ class _PinEntryState extends State<_PinEntry> {
   int _fails = 0;
   DateTime? _blockedUntil;
   String? _error;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PinThrottle.load().then((v) {
+      if (!mounted) return;
+      setState(() {
+        _fails = v.fails;
+        _blockedUntil = v.until;
+        _loaded = true;
+      });
+    });
+  }
 
   int get _dotCount =>
       widget.length ?? (_pin.length < 4 ? 4 : _pin.length);
@@ -299,32 +357,42 @@ class _PinEntryState extends State<_PinEntry> {
     });
   }
 
+  String _waitText(int seconds) => seconds >= 60
+      ? '${(seconds / 60).ceil()} menit'
+      : '$seconds detik';
+
   void _submit() {
     if (_pin.length < 4) return;
+    if (!_loaded) {
+      setState(() => _pin = '');
+      return;
+    }
     if (_blocked) {
       final s = _blockedUntil!.difference(DateTime.now()).inSeconds + 1;
       setState(() {
         _pin = '';
-        _error = 'Terlalu banyak percobaan. Coba lagi dalam $s detik.';
+        _error = 'Terlalu banyak percobaan. Coba lagi dalam ${_waitText(s)}.';
       });
       return;
     }
     if (widget.verify(_pin)) {
       HapticFeedback.lightImpact();
+      _fails = 0;
+      _blockedUntil = null;
+      PinThrottle.reset();
       widget.onOk();
       return;
     }
     HapticFeedback.heavyImpact();
     _fails++;
+    final wait = PinThrottle.blockFor(_fails);
+    _blockedUntil = wait == Duration.zero ? null : DateTime.now().add(wait);
+    PinThrottle.recordFailure(_fails);
     setState(() {
       _pin = '';
-      if (_fails >= 5) {
-        _fails = 0;
-        _blockedUntil = DateTime.now().add(const Duration(seconds: 30));
-        _error = 'Terlalu banyak percobaan. Coba lagi dalam 30 detik.';
-      } else {
-        _error = 'PIN salah.';
-      }
+      _error = wait == Duration.zero
+          ? 'PIN salah.'
+          : 'Terlalu banyak percobaan. Coba lagi dalam ${_waitText(wait.inSeconds)}.';
     });
   }
 
