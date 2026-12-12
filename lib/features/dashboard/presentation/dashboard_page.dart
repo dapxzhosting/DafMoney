@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import '../../transfers/presentation/transfer_sheet.dart';
 import '../../smart/presentation/routine_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -76,7 +77,6 @@ class DashboardPage extends ConsumerStatefulWidget {
 }
 
 class _DashboardPageState extends ConsumerState<DashboardPage> {
-  bool _fabExtended = true;
   bool _dialOpen = false;
   bool _compact = false;
   String? _widgetSignature;
@@ -88,16 +88,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final pixels = n.metrics.pixels;
     final compact = pixels > _compactThreshold;
     if (compact != _compact) setState(() => _compact = compact);
-
-    if (n is ScrollUpdateNotification) {
-      final delta = n.scrollDelta ?? 0;
-      final atTop = pixels < 48;
-      if ((atTop || delta < -1) && !_fabExtended) {
-        setState(() => _fabExtended = true);
-      } else if (!atTop && delta > 1 && _fabExtended) {
-        setState(() => _fabExtended = false);
-      }
-    }
     return false;
   }
 
@@ -278,7 +268,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       child: Scaffold(
         floatingActionButton: SpeedDialFab(
           open: _dialOpen,
-          extended: _fabExtended,
+          extended: _dialOpen,
           onToggle: () => setState(() => _dialOpen = !_dialOpen),
           actions: [
             SpeedDialAction(
@@ -683,16 +673,16 @@ class _QuickActions extends StatelessWidget {
           () => context.push('${AppRoutes.transactionForm}?type=expense'),
         ),
         item(
-          Icons.account_balance_wallet_rounded,
-          'Dompet',
+          Icons.swap_horiz_rounded,
+          'Transfer',
           cs.primary,
-          () => context.go(AppRoutes.wallets),
+          () => showTransferSheet(context),
         ),
         item(
-          Icons.insert_chart_rounded,
-          'Laporan',
+          Icons.handshake_rounded,
+          'Utang',
           cs.tertiary,
-          () => context.go(AppRoutes.reports),
+          () => context.push(AppRoutes.debts),
         ),
       ],
     );
@@ -728,7 +718,7 @@ class _WalletStrip extends ConsumerWidget {
             Icon(Icons.add_rounded, color: cs.primary),
             const SizedBox(height: 4),
             SwapText(
-              wallets.isEmpty ? 'Tambah dompet' : 'Kelola',
+              'Tambah dompet',
               style: tt.labelMedium?.copyWith(
                 color: cs.primary,
                 fontWeight: FontWeight.w700,
@@ -810,7 +800,7 @@ class _WalletStrip extends ConsumerWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            itemCount: wallets.length + 1,
+            itemCount: wallets.isEmpty ? 1 : wallets.length,
             separatorBuilder: (_, __) => const SizedBox(width: Gap.sm),
             itemBuilder: (_, i) =>
                 i < wallets.length ? walletCard(wallets[i]) : addCard(),
@@ -958,7 +948,14 @@ class _BalanceCard extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [cs.primary, Color.lerp(cs.primary, Colors.black, 0.35)!],
+          colors: [
+            Color.lerp(
+              cs.primary,
+              Colors.black,
+              cs.brightness == Brightness.dark ? 0.45 : 0.1,
+            )!,
+            Color.lerp(cs.primary, Colors.black, 0.68)!,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

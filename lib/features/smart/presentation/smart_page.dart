@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/snackbar.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/settings_group.dart';
 import '../data/place_reminder_service.dart';
 import 'routine_card.dart';
 import 'smart_providers.dart';
@@ -120,20 +121,22 @@ class _SmartPageState extends ConsumerState<SmartPage>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
         children: [
-          Card(
-            color: cs.primaryContainer,
-            child: SwitchListTile(
-              secondary: const Icon(Icons.location_on_rounded),
-              title: const Text(
-                'Pengingat di tempat jajan',
-                style: TextStyle(fontWeight: FontWeight.w800),
+          SettingsGroup(
+            title: 'Spesial',
+            children: [
+              SwitchListTile(
+                secondary: const SettingsIcon(Icons.location_on_rounded),
+                title: const Text(
+                  'Pengingat di tempat jajan',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Diingatkan mencatat saat kamu di warkop atau warung.',
+                ),
+                value: enabled,
+                onChanged: status == null || _busy ? null : _toggle,
               ),
-              subtitle: const Text(
-                'Spesial: diingatkan mencatat saat kamu di warkop atau warung.',
-              ),
-              value: enabled,
-              onChanged: status == null || _busy ? null : _toggle,
-            ),
+            ],
           ),
           if (enabled) ...[
             if (!status!.granted)
@@ -170,32 +173,45 @@ class _SmartPageState extends ConsumerState<SmartPage>
             ),
           ],
           const SizedBox(height: 16),
-          SwitchListTile(
-            title: const Text('Pengingat "ada yang lupa"'),
-            subtitle: const Text(
-              'Mempelajari kebiasaan 4 minggu terakhir. Perlu buka aplikasi sesekali.',
-            ),
-            value: missed.enabled,
-            onChanged: (v) =>
-                ref.read(missedProvider.notifier).set(enabled: v),
+          SettingsGroup(
+            title: 'Kebiasaan',
+            children: [
+              SwitchListTile(
+                secondary: const SettingsIcon(Icons.notification_important_rounded),
+                title: const Text(
+                  'Pengingat "ada yang lupa"',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Mempelajari kebiasaan 4 minggu terakhir. Perlu buka aplikasi sesekali.',
+                ),
+                value: missed.enabled,
+                onChanged: (v) =>
+                    ref.read(missedProvider.notifier).set(enabled: v),
+              ),
+              if (missed.enabled)
+                ListTile(
+                  leading: const SettingsIcon(Icons.schedule_rounded),
+                  title: const Text(
+                    'Jam pengingat',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: Text('${missed.hour.toString().padLeft(2, '0')}.00'),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(hour: missed.hour, minute: 0),
+                      helpText: 'Menit diabaikan',
+                    );
+                    if (picked != null) {
+                      await ref
+                          .read(missedProvider.notifier)
+                          .set(hour: picked.hour);
+                    }
+                  },
+                ),
+            ],
           ),
-          if (missed.enabled)
-            ListTile(
-              title: const Text('Jam pengingat'),
-              trailing: Text('${missed.hour.toString().padLeft(2, '0')}.00'),
-              onTap: () async {
-                final picked = await showTimePicker(
-                  context: context,
-                  initialTime: TimeOfDay(hour: missed.hour, minute: 0),
-                  helpText: 'Menit diabaikan',
-                );
-                if (picked != null) {
-                  await ref
-                      .read(missedProvider.notifier)
-                      .set(hour: picked.hour);
-                }
-              },
-            ),
           const RoutineSuggestionCard(),
         ],
       ),

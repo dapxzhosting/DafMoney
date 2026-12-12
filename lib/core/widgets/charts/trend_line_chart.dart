@@ -35,12 +35,15 @@ class TrendLineChart extends StatelessWidget {
     final maxY = maxV == 0 ? 1.0 : maxV * 1.25;
     final step = max(1, (n / 6).ceil()).toDouble();
 
+    final now = DateTime.now();
+    final shown = data.where((e) => !e.day.isAfter(now)).length;
+
     final income = [
-      for (var i = 0; i < n; i++)
+      for (var i = 0; i < shown; i++)
         FlSpot(i.toDouble(), data[i].income.toDouble()),
     ];
     final expense = [
-      for (var i = 0; i < n; i++)
+      for (var i = 0; i < shown; i++)
         FlSpot(i.toDouble(), data[i].expense.toDouble()),
     ];
 
