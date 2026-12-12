@@ -77,7 +77,11 @@ class AppLockSection extends ConsumerWidget {
           value: hasPin,
           onChanged: (v) => showSettingsSheet(
             context,
-            v ? const SetPinSheet() : const RemovePinSheet(),
+            !v
+                ? const PinSwitchSheet(enable: false)
+                : ref.read(appPinProvider.notifier).stored
+                ? const PinSwitchSheet(enable: true)
+                : const SetPinSheet(),
           ),
         ),
         if (hasPin)

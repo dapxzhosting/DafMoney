@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'settings_sheets.dart' show showSettingsSheet;
 
 import '../../../../core/providers/app_pin_provider.dart';
 import '../../../../core/services/app_pin_service.dart';
@@ -171,14 +172,16 @@ class _SetPinSheetState extends ConsumerState<SetPinSheet> {
   }
 }
 
-class RemovePinSheet extends ConsumerStatefulWidget {
-  const RemovePinSheet({super.key});
+class PinSwitchSheet extends ConsumerStatefulWidget {
+  const PinSwitchSheet({super.key, required this.enable});
+
+  final bool enable;
 
   @override
-  ConsumerState<RemovePinSheet> createState() => _RemovePinSheetState();
+  ConsumerState<PinSwitchSheet> createState() => _PinSwitchSheetState();
 }
 
-class _RemovePinSheetState extends ConsumerState<RemovePinSheet> {
+class _PinSwitchSheetState extends ConsumerState<PinSwitchSheet> {
   final _pin = TextEditingController();
   String? _error;
   bool _busy = false;
@@ -189,7 +192,7 @@ class _RemovePinSheetState extends ConsumerState<RemovePinSheet> {
     super.dispose();
   }
 
-  Future<void> _remove() async {
+  Future<void> _apply() async {
     final notifier = ref.read(appPinProvider.notifier);
     if (!notifier.verify(_pin.text)) {
       setState(() => _error = 'PIN salah');
@@ -198,37 +201,52 @@ class _RemovePinSheetState extends ConsumerState<RemovePinSheet> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
-    await notifier.clear();
+    await notifier.setActive(widget.enable);
     if (nav.canPop()) nav.pop();
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('PIN dihapus.')));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(widget.enable ? 'PIN diaktifkan.' : 'PIN dimatikan.'),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return _PinFrame(
-      title: 'Hapus PIN',
-      subtitle:
-          'Setelah PIN dihapus, kunci aplikasi hanya aktif bila sidik jari dinyalakan.',
+      title: widget.enable ? 'Aktifkan PIN' : 'Matikan PIN',
+      subtitle: widget.enable
+          ? 'Masukkan PIN yang sudah pernah kamu buat.'
+          : 'PIN tetap tersimpan dan bisa dinyalakan lagi.',
       children: [
         _pinField(
           _pin,
           'PIN saat ini',
           error: _error,
           autofocus: true,
-          onSubmitted: (_) => _remove(),
+          onSubmitted: (_) => _apply(),
         ),
         const SizedBox(height: 16),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: cs.error,
-            foregroundColor: cs.onError,
+            backgroundColor: widget.enable ? null : cs.error,
+            foregroundColor: widget.enable ? null : cs.onError,
           ),
-          onPressed: _busy ? null : _remove,
-          child: const Text('Hapus PIN'),
+          onPressed: _busy ? null : _apply,
+          child: Text(widget.enable ? 'Aktifkan' : 'Matikan'),
         ),
+        if (widget.enable)
+          TextButton(
+            onPressed: () {
+              final nav = Navigator.of(context);
+              final root = nav.context;
+              nav.pop();
+              showSettingsSheet(root, const SetPinSheet());
+            },
+            child: const Text('Lupa PIN? Buat baru'),
+          ),
       ],
     );
   }

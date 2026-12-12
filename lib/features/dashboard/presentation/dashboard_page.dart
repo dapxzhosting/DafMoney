@@ -483,24 +483,25 @@ class _Scrim extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return IgnorePointer(
       ignoring: !visible,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        child: visible
-            ? GestureDetector(
-                key: const ValueKey('scrim'),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: visible ? 1 : 0),
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeInOutCubic,
+        builder: (context, t, _) => t == 0
+            ? const SizedBox.shrink()
+            : GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onTap,
                 child: ClipRect(
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                    filter: ImageFilter.blur(sigmaX: 5 * t, sigmaY: 5 * t),
                     child: ColoredBox(
-                      color: cs.scrim.withValues(alpha: 0.35),
+                      color: cs.scrim.withValues(alpha: 0.35 * t),
                       child: const SizedBox.expand(),
                     ),
                   ),
                 ),
-              )
-            : const SizedBox.shrink(key: ValueKey('no-scrim')),
+              ),
       ),
     );
   }

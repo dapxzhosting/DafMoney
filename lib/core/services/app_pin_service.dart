@@ -10,6 +10,13 @@ class AppPinService {
   static String _hashKey(String uid) => 'app_pin_hash_$uid';
   static String _saltKey(String uid) => 'app_pin_salt_$uid';
   static String _lenKey(String uid) => 'app_pin_len_$uid';
+  static String _offKey(String uid) => 'app_pin_off_$uid';
+
+  static bool active(SharedPreferences p, String uid) =>
+      has(p, uid) && !(p.getBool(_offKey(uid)) ?? false);
+
+  static Future<void> setActive(SharedPreferences p, String uid, bool value) =>
+      p.setBool(_offKey(uid), !value);
 
   static int? length(SharedPreferences p, String uid) => p.getInt(_lenKey(uid));
 
@@ -32,6 +39,7 @@ class AppPinService {
     await p.setString(_saltKey(uid), salt);
     await p.setString(_hashKey(uid), _hash(pin, salt));
     await p.setInt(_lenKey(uid), pin.length);
+    await p.remove(_offKey(uid));
   }
 
   static bool verify(SharedPreferences p, String uid, String pin) {
@@ -51,5 +59,6 @@ class AppPinService {
     await p.remove(_hashKey(uid));
     await p.remove(_saltKey(uid));
     await p.remove(_lenKey(uid));
+    await p.remove(_offKey(uid));
   }
 }

@@ -11,7 +11,20 @@ class AppPinNotifier extends Notifier<bool> {
   bool build() {
     final uid = ref.watch(uidProvider);
     if (uid == null) return false;
+    return AppPinService.active(ref.read(sharedPrefsProvider), uid);
+  }
+
+  bool get stored {
+    final uid = _uid;
+    if (uid == null) return false;
     return AppPinService.has(ref.read(sharedPrefsProvider), uid);
+  }
+
+  Future<void> setActive(bool value) async {
+    final uid = _uid;
+    if (uid == null) return;
+    await AppPinService.setActive(ref.read(sharedPrefsProvider), uid, value);
+    state = value && stored;
   }
 
   int? get length {

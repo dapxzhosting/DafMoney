@@ -45,7 +45,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     if (uid == null) return false;
     final prefs = ref.read(sharedPrefsProvider);
     return (prefs.getBool('${AppConstants.appLockKey}_$uid') ?? false) ||
-        AppPinService.has(prefs, uid);
+        AppPinService.active(prefs, uid);
   }
 
   @override
