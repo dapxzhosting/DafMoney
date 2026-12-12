@@ -8,6 +8,7 @@ import '../../categories/presentation/category_style.dart';
 import '../../categories/presentation/providers/category_providers.dart';
 import '../../recurring/presentation/recurring_providers.dart';
 import '../../transactions/presentation/providers/history_provider.dart';
+import '../../transactions/presentation/providers/transaction_providers.dart';
 import '../domain/habit_detector.dart';
 
 const _missedKey = 'smart_missed_enabled';
@@ -42,10 +43,15 @@ class MissedNotifier extends Notifier<MissedSettings> {
 
   Future<void> sync() async {
     try {
+      final active = state.enabled && ref.read(uidProvider) != null;
+      final range = ref.read(recentHistoryRangeProvider);
+      if (active && !ref.read(transactionsByRangeProvider(range)).hasValue) {
+        return;
+      }
       for (var i = 0; i < 2; i++) {
         await NotificationService.cancel(_missedId + i);
       }
-      if (!state.enabled || ref.read(uidProvider) == null) return;
+      if (!active) return;
       final history = ref.read(recentHistoryProvider);
       final cats = ref.read(categoryMapProvider);
       final now = DateTime.now();

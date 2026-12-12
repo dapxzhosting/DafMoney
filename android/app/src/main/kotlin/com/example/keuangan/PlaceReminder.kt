@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -78,20 +79,42 @@ object PlaceReminder {
         ActivityCompat.requestPermissions(activity, wanted, 7201)
     }
 
-    private fun pendingIntent(context: Context): PendingIntent {
+    private fun pendingIntent(context: Context, extra: Int = PendingIntent.FLAG_UPDATE_CURRENT): PendingIntent? {
         val mutable = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
         return PendingIntent.getBroadcast(
             context,
             7202,
             Intent(context, PlaceReminderReceiver::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or mutable
+            extra or mutable
         )
     }
 
     @SuppressLint("MissingPermission")
+    fun invalidate(context: Context) {
+        prefs(context).edit().remove("signature").apply()
+    }
+
+    private fun locationOn(context: Context): Boolean {
+        val manager = context.getSystemService(LocationManager::class.java)
+        return manager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+            manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }
+
+    @SuppressLint("MissingPermission")
     fun register(context: Context) {
+        if (!locationOn(context)) invalidate(context)
+        val signature = listOf(
+            prefs(context).getBoolean("enabled", false),
+            permission(context),
+            prefs(context).getString("places", "[]")
+        ).joinToString("|")
+        val alive = pendingIntent(context, PendingIntent.FLAG_NO_CREATE) != null
+        val fresh = System.currentTimeMillis() - prefs(context).getLong("registered_at", 0L) <
+            24 * 60 * 60 * 1000
+        if (alive && fresh && prefs(context).getString("signature", null) == signature) return
+        invalidate(context)
         val client = LocationServices.getGeofencingClient(context)
-        val intent = pendingIntent(context)
+        val intent = pendingIntent(context) ?: return
         client.removeGeofences(intent).addOnCompleteListener {
             val list = places(context)
             if (!prefs(context).getBoolean("enabled", false) || list.isEmpty() ||
@@ -110,7 +133,12 @@ object PlaceReminder {
                 .setInitialTrigger(0)
                 .addGeofences(fences)
                 .build()
-            client.addGeofences(request, intent)
+            client.addGeofences(request, intent).addOnSuccessListener {
+                prefs(context).edit()
+                    .putString("signature", signature)
+                    .putLong("registered_at", System.currentTimeMillis())
+                    .apply()
+            }
         }
     }
 

@@ -87,6 +87,9 @@ class _DafMoneyAppState extends ConsumerState<DafMoneyApp>
     }
     if (state == AppLifecycleState.resumed) {
       _advanceMonthIfNeeded();
+      ref.invalidate(recentHistoryRangeProvider);
+      ref.read(missedProvider.notifier).sync();
+      PlaceReminderService.refresh();
       _runRecurring();
     }
   }

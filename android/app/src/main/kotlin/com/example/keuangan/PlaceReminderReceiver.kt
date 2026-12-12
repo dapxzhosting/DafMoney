@@ -10,11 +10,15 @@ class PlaceReminderReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
             intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
+            PlaceReminder.invalidate(context)
             PlaceReminder.register(context)
             return
         }
         val event = GeofencingEvent.fromIntent(intent) ?: return
-        if (event.hasError()) return
+        if (event.hasError()) {
+            PlaceReminder.invalidate(context)
+            return
+        }
         event.triggeringGeofences?.forEach { PlaceReminder.notify(context, it.requestId) }
     }
 }
