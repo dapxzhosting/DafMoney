@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import '../../smart/presentation/routine_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -318,6 +319,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         onAvatarTap: () => context.push(AppRoutes.settings),
                       ),
                       const SyncStatusBanner(),
+                      const RoutineSuggestionCard(),
                       const SizedBox(height: Gap.md),
                       const MonthSelector(),
                       const SizedBox(height: Gap.md),

@@ -17,6 +17,7 @@ import 'widgets/settings_sheets.dart';
 import 'widgets/quick_entry_section.dart';
 import 'widgets/app_lock_section.dart';
 import 'widgets/sound_section.dart';
+import '../../smart/presentation/smart_page.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -163,6 +164,19 @@ class SettingsPage extends ConsumerWidget {
                 title: 'Utang & piutang',
                 subtitle: 'Catat pinjaman dan jatuh tempo',
                 onTap: () => context.push(AppRoutes.debts),
+              ),
+            ],
+          ),
+          _Group(
+            title: 'Pintar',
+            children: [
+              _Tile(
+                icon: Icons.auto_awesome_rounded,
+                title: 'Fitur pintar',
+                subtitle: 'Pengingat lokasi, lupa catat, transaksi rutin',
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(builder: (_) => const SmartPage()),
+                ),
               ),
             ],
           ),

@@ -19,6 +19,10 @@ import 'core/services/quick_templates.dart';
 import 'core/widgets/app_lock_gate.dart';
 import 'core/utils/write_failure_notifier.dart';
 import 'features/recurring/presentation/recurring_providers.dart';
+import 'features/categories/presentation/providers/category_providers.dart';
+import 'features/smart/data/place_reminder_service.dart';
+import 'features/smart/presentation/smart_providers.dart';
+import 'features/transactions/presentation/providers/history_provider.dart';
 
 class DafMoneyApp extends ConsumerStatefulWidget {
   const DafMoneyApp({super.key});
@@ -43,10 +47,19 @@ class _DafMoneyAppState extends ConsumerState<DafMoneyApp>
     ref.listenManual(uidProvider, (prev, next) {
       if (prev != next) ref.read(quickEntryProvider.notifier).sync();
     });
+    ref.listenManual(uidProvider, (prev, next) {
+      if (prev != null && prev != next) PlaceReminderService.clear();
+    });
+    ref.listenManual(recentHistoryProvider, (prev, next) {
+      ref.read(missedProvider.notifier).sync();
+    });
+    ref.listenManual(categoryMapProvider, (prev, next) {});
     Future.microtask(() async {
+      await PlaceReminderService.refresh();
       try {
         await NotificationService.init();
         await ref.read(reminderProvider.notifier).sync();
+        await ref.read(missedProvider.notifier).sync();
       } catch (_) {}
       final router = ref.read(routerProvider);
       QuickActionsService.init(router);

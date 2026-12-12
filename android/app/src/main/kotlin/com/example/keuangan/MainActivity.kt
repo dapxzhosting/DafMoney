@@ -27,6 +27,8 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PlaceReminder.CHANNEL)
+            .setMethodCallHandler { call, result -> PlaceReminder.handle(this, call, result) }
     }
 
     companion object {
