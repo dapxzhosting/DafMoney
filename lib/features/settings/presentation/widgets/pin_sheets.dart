@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/app_lock_providers.dart';
 import '../../../../core/providers/app_pin_provider.dart';
 import '../../../../core/services/app_pin_service.dart';
 
@@ -125,8 +124,6 @@ class _SetPinSheetState extends ConsumerState<SetPinSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     await notifier.setPin(_next.text);
-    final lock = ref.read(appLockEnabledProvider.notifier);
-    if (!ref.read(appLockEnabledProvider)) await lock.set(true);
     if (nav.canPop()) nav.pop();
     messenger
       ..hideCurrentSnackBar()
@@ -214,7 +211,7 @@ class _RemovePinSheetState extends ConsumerState<RemovePinSheet> {
     return _PinFrame(
       title: 'Hapus PIN',
       subtitle:
-          'Setelah PIN dihapus, DafMoney hanya memakai sidik jari atau PIN/pola perangkat.',
+          'Setelah PIN dihapus, kunci aplikasi hanya aktif bila sidik jari dinyalakan.',
       children: [
         _pinField(
           _pin,

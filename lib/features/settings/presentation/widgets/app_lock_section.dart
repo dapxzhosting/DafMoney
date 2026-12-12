@@ -60,37 +60,36 @@ class AppLockSection extends ConsumerWidget {
         SwitchListTile(
           secondary: const Icon(Icons.fingerprint_rounded),
           title: const Text(
-            'Kunci aplikasi',
+            'Buka dengan sidik jari',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: const Text('Sidik jari, wajah, atau PIN/pola perangkat'),
+          subtitle: const Text('Sidik jari atau wajah. Tanpa PIN aplikasi, kunci layar HP jadi cadangan.'),
           value: enabled,
           onChanged: (v) => _toggle(context, ref, v),
         ),
-        ListTile(
-          leading: const Icon(Icons.pin_outlined),
+        SwitchListTile(
+          secondary: const Icon(Icons.pin_outlined),
           title: const Text(
-            'PIN aplikasi',
+            'Buka dengan PIN aplikasi',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: Text(
-            hasPin
-                ? 'Aktif. Ketuk untuk mengubah.'
-                : 'PIN 4-6 digit buatan DafMoney sendiri',
+          subtitle: const Text('PIN 4-6 digit buatan DafMoney sendiri'),
+          value: hasPin,
+          onChanged: (v) => showSettingsSheet(
+            context,
+            v ? const SetPinSheet() : const RemovePinSheet(),
           ),
-          trailing: hasPin
-              ? TextButton(
-                  onPressed: () =>
-                      showSettingsSheet(context, const RemovePinSheet()),
-                  child: const Text('Hapus'),
-                )
-              : const Icon(Icons.chevron_right_rounded),
-          onTap: () => showSettingsSheet(context, const SetPinSheet()),
         ),
+        if (hasPin)
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: const Text('Ubah PIN'),
+            onTap: () => showSettingsSheet(context, const SetPinSheet()),
+          ),
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          child: enabled
+          child: enabled || hasPin
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Column(

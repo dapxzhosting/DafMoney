@@ -9,6 +9,7 @@ import '../providers/app_pin_provider.dart';
 import '../providers/firebase_providers.dart';
 import '../providers/session_providers.dart';
 import '../providers/shared_prefs_provider.dart';
+import '../services/app_pin_service.dart';
 import '../services/biometric_service.dart';
 import '../services/screen_security_service.dart';
 import '../services/widget_service.dart';
@@ -42,10 +43,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     final uid = ref.read(uidProvider) ??
         ref.read(firebaseAuthProvider).currentUser?.uid;
     if (uid == null) return false;
-    return ref
-            .read(sharedPrefsProvider)
-            .getBool('${AppConstants.appLockKey}_$uid') ??
-        false;
+    final prefs = ref.read(sharedPrefsProvider);
+    return (prefs.getBool('${AppConstants.appLockKey}_$uid') ?? false) ||
+        AppPinService.has(prefs, uid);
   }
 
   @override
@@ -65,7 +65,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     final left = _leftAt;
     _leftAt = null;
     if (left == null || _authenticating || _locked) return;
-    if (!ref.read(appLockEnabledProvider)) return;
+    if (!ref.read(appLockEnabledProvider) && !ref.read(appPinProvider)) return;
     final grace = ref.read(appLockGraceProvider);
     if (DateTime.now().difference(left).inSeconds >= grace) {
       setState(() {
@@ -78,8 +78,12 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
   Future<void> _unlock() async {
     if (_authenticating) return;
-    _authenticating = true;
     final hasPin = ref.read(appPinProvider);
+    if (hasPin && !ref.read(appLockEnabledProvider)) {
+      setState(() => _message = 'Masukkan PIN DafMoney untuk membuka.');
+      return;
+    }
+    _authenticating = true;
     final result = await BiometricService.authenticate(biometricOnly: hasPin);
     _authenticating = false;
     _leftAt = null;
@@ -105,6 +109,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     await ref
         .read(appLockEnabledProvider.notifier)
         .set(false, syncRemote: false);
+    await ref.read(appPinProvider.notifier).clear();
     await ref.read(firebaseAuthProvider).signOut();
     await WidgetService.clear();
     if (mounted) setState(() => _locked = false);
@@ -112,12 +117,13 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<bool>(
-      appLockEnabledProvider,
-          (prev, next) => ScreenSecurityService.setSecure(next),
-    );
+    ref.listen<bool>(appPinProvider, (prev, next) {
+      ScreenSecurityService.setSecure(next || ref.read(appLockEnabledProvider));
+    });
     ref.listen<bool>(appLockEnabledProvider, (prev, next) {
-      if (!next && _locked) setState(() => _locked = false);
+      final hasPin = ref.read(appPinProvider);
+      ScreenSecurityService.setSecure(next || hasPin);
+      if (!next && !hasPin && _locked) setState(() => _locked = false);
       if (!(prev ?? false) &&
           next &&
           !_locked &&
@@ -131,6 +137,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     });
 
     final hasPin = ref.watch(appPinProvider);
+    final biometric = ref.watch(appLockEnabledProvider);
     return Stack(
       children: [
         widget.child,
@@ -139,6 +146,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
             child: _LockScreen(
               message: _message,
               onUnlock: _unlock,
+              biometric: biometric || !hasPin,
               onSignOut: _signOut,
               pinVerify: hasPin
                   ? ref.read(appPinProvider.notifier).verify
@@ -160,6 +168,7 @@ class _LockScreen extends StatelessWidget {
     required this.message,
     required this.onUnlock,
     required this.onSignOut,
+    required this.biometric,
     this.pinVerify,
     this.pinLength,
     this.onPinOk,
@@ -168,6 +177,7 @@ class _LockScreen extends StatelessWidget {
   final String? message;
   final VoidCallback onUnlock;
   final VoidCallback onSignOut;
+  final bool biometric;
   final bool Function(String pin)? pinVerify;
   final int? pinLength;
   final VoidCallback? onPinOk;
@@ -220,7 +230,7 @@ class _LockScreen extends StatelessWidget {
                     style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 28),
-                  SizedBox(
+                  if (biometric) SizedBox(
                     width: 240,
                     child: FilledButton.icon(
                       onPressed: () {
