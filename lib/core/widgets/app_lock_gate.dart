@@ -35,6 +35,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _locked = _initialLocked();
+    ScreenSecurityService.load(ref.read(sharedPrefsProvider));
     ScreenSecurityService.setSecure(_locked);
     if (_locked) WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
   }

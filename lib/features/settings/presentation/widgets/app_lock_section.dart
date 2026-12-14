@@ -7,6 +7,8 @@ import '../../../../core/services/biometric_service.dart';
 import '../../../../core/utils/snackbar.dart';
 import 'pin_sheets.dart';
 import 'settings_sheets.dart' show showSettingsSheet;
+import '../../../../core/providers/shared_prefs_provider.dart';
+import '../../../../core/services/screen_security_service.dart';
 
 class AppLockSection extends ConsumerWidget {
   const AppLockSection({super.key});
@@ -89,6 +91,27 @@ class AppLockSection extends ConsumerWidget {
             leading: const Icon(Icons.edit_outlined),
             title: const Text('Ubah PIN'),
             onTap: () => showSettingsSheet(context, const SetPinSheet()),
+          ),
+        if (enabled || hasPin)
+          StatefulBuilder(
+            builder: (context, setState) => SwitchListTile(
+              secondary: const Icon(Icons.screenshot_rounded),
+              title: const Text(
+                'Izinkan screenshot',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                'Isi aplikasi juga terlihat di rekaman layar dan aplikasi terbaru.',
+              ),
+              value: ScreenSecurityService.allowed,
+              onChanged: (v) async {
+                await ScreenSecurityService.setAllowed(
+                  ref.read(sharedPrefsProvider),
+                  v,
+                );
+                if (context.mounted) setState(() {});
+              },
+            ),
           ),
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
