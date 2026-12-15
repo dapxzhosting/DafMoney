@@ -22,6 +22,7 @@ import '../../transactions/domain/money_transaction.dart';
 import '../../transactions/presentation/providers/transaction_providers.dart';
 import '../domain/report_calculator.dart';
 import 'providers/report_providers.dart';
+import '../../transactions/domain/tags.dart';
 
 class ReportsPage extends ConsumerStatefulWidget {
   const ReportsPage({super.key});
@@ -32,6 +33,7 @@ class ReportsPage extends ConsumerStatefulWidget {
 
 class _ReportsPageState extends ConsumerState<ReportsPage> {
   EntryType _breakdownType = EntryType.expense;
+  String? _tag;
 
   Future<void> _pickCustom() async {
     final range = ref.read(reportFilterProvider).range;
@@ -127,8 +129,13 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
             value: txAsync,
             loading: const SkeletonList(padding: EdgeInsets.zero, count: 4),
             onRetry: () => ref.invalidate(transactionsByRangeProvider),
-            data: (all) {
-              if (all.isEmpty) {
+            data: (raw) {
+              final tags = topTags(raw, limit: 20);
+              final tag = tags.contains(_tag) ? _tag : null;
+              final all = tag == null
+                  ? raw
+                  : [for (final t in raw) if (hasTag(t, tag)) t];
+              if (raw.isEmpty) {
                 return const Padding(
                   padding: EdgeInsets.only(top: 40),
                   child: EmptyState(
@@ -156,6 +163,27 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (tags.isNotEmpty) ...[
+                    SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          for (final t in tags)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text('#$t'),
+                                selected: tag == t,
+                                onSelected: (v) =>
+                                    setState(() => _tag = v ? t : null),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   Row(
                     children: [
                       _Stat('Pemasukan', summary.income, fin.income),

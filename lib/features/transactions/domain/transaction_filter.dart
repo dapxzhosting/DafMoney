@@ -1,5 +1,6 @@
 import '../../../core/utils/date_utils.dart';
 import 'money_transaction.dart';
+import 'tags.dart';
 
 enum TxScope {
   month('Bulan terpilih'),
@@ -36,6 +37,7 @@ class TxFilter {
   const TxFilter({
     this.categoryIds = const {},
     this.walletIds = const {},
+    this.tags = const {},
     this.minAmount,
     this.maxAmount,
     this.scope = TxScope.month,
@@ -45,6 +47,7 @@ class TxFilter {
 
   final Set<String> categoryIds;
   final Set<String> walletIds;
+  final Set<String> tags;
   final int? minAmount;
   final int? maxAmount;
   final TxScope scope;
@@ -54,6 +57,7 @@ class TxFilter {
   int get activeCount =>
       (categoryIds.isEmpty ? 0 : 1) +
       (walletIds.isEmpty ? 0 : 1) +
+      (tags.isEmpty ? 0 : 1) +
       (hasAmount ? 1 : 0) +
       (scope == TxScope.month ? 0 : 1);
 
@@ -62,6 +66,7 @@ class TxFilter {
   TxFilter copyWith({
     Set<String>? categoryIds,
     Set<String>? walletIds,
+    Set<String>? tags,
     int? minAmount,
     int? maxAmount,
     bool clearAmount = false,
@@ -70,6 +75,7 @@ class TxFilter {
     return TxFilter(
       categoryIds: categoryIds ?? this.categoryIds,
       walletIds: walletIds ?? this.walletIds,
+      tags: tags ?? this.tags,
       minAmount: clearAmount ? null : (minAmount ?? this.minAmount),
       maxAmount: clearAmount ? null : (maxAmount ?? this.maxAmount),
       scope: scope ?? this.scope,
@@ -82,6 +88,9 @@ class TxFilter {
     }
     if (walletIds.isNotEmpty &&
         (t.walletId == null || !walletIds.contains(t.walletId))) {
+      return false;
+    }
+    if (tags.isNotEmpty && !extractTags(t.note).any(tags.contains)) {
       return false;
     }
     if (minAmount != null && t.amount < minAmount!) return false;

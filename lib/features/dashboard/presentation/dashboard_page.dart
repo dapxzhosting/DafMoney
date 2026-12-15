@@ -53,6 +53,7 @@ import '../../wallets/domain/wallet.dart';
 import '../../wallets/presentation/providers/wallet_providers.dart';
 import '../../wallets/presentation/wallet_style.dart';
 import '../../../core/widgets/motion.dart';
+import '../../templates/template_strip.dart';
 
 final dashboardRangeProvider = Provider.autoDispose<DateRange>((ref) {
   final m = ref.watch(selectedMonthProvider);
@@ -309,6 +310,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         onAvatarTap: () => context.push(AppRoutes.settings),
                       ),
                       const SyncStatusBanner(),
+                      const TemplateStrip(),
                       const RoutineSuggestionCard(),
                       const SizedBox(height: Gap.md),
                       const MonthSelector(),

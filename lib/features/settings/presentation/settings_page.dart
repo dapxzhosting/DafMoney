@@ -19,6 +19,7 @@ import 'widgets/quick_entry_section.dart';
 import 'widgets/app_lock_section.dart';
 import 'widgets/sound_section.dart';
 import '../../smart/presentation/smart_page.dart';
+import '../../allocation/allocation_page.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -150,6 +151,14 @@ class SettingsPage extends ConsumerWidget {
                 title: 'Transaksi berulang',
                 subtitle: 'Gaji, langganan, cicilan otomatis',
                 onTap: () => context.push(AppRoutes.recurring),
+              ),
+              _Tile(
+                icon: Icons.pie_chart_rounded,
+                title: 'Alokasi gaji',
+                subtitle: 'Bagi gaji otomatis ke dompet tabungan',
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(builder: (_) => const AllocationPage()),
+                ),
               ),
               _Tile(
                 icon: Icons.flag_rounded,

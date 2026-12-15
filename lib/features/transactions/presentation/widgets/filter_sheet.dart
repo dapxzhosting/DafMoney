@@ -14,6 +14,7 @@ Future<TxFilter?> showTxFilterSheet(
   required TxFilter initial,
   required List<Category> categories,
   required List<Wallet> wallets,
+  List<String> tags = const [],
 }) {
   return showModalBottomSheet<TxFilter>(
     context: context,
@@ -24,6 +25,7 @@ Future<TxFilter?> showTxFilterSheet(
       initial: initial,
       categories: categories,
       wallets: wallets,
+      tags: tags,
     ),
   );
 }
@@ -48,11 +50,13 @@ class _FilterSheet extends StatefulWidget {
     required this.initial,
     required this.categories,
     required this.wallets,
+    required this.tags,
   });
 
   final TxFilter initial;
   final List<Category> categories;
   final List<Wallet> wallets;
+  final List<String> tags;
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -61,6 +65,7 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   late Set<String> _cats;
   late Set<String> _wallets;
+  late Set<String> _tags;
   late TxScope _scope;
   late final TextEditingController _min;
   late final TextEditingController _max;
@@ -71,6 +76,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     final f = widget.initial;
     _cats = {...f.categoryIds};
     _wallets = {...f.walletIds};
+    _tags = {...f.tags};
     _scope = f.scope;
     _min = TextEditingController(
       text: f.minAmount == null
@@ -110,6 +116,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     return TxFilter(
       categoryIds: _cats,
       walletIds: _wallets,
+      tags: _tags,
       minAmount: minV,
       maxAmount: maxV,
       scope: _scope,
@@ -270,6 +277,22 @@ class _FilterSheetState extends State<_FilterSheet> {
                       const SizedBox(height: Gap.md),
                       label('Kategori pemasukan'),
                       catChips(income),
+                    ],
+                    if (widget.tags.isNotEmpty) ...[
+                      const SizedBox(height: Gap.md),
+                      label('Tag'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final tag in widget.tags)
+                            FilterChip(
+                              label: Text('#$tag'),
+                              selected: _tags.contains(tag),
+                              onSelected: (_) => _toggle(_tags, tag),
+                            ),
+                        ],
+                      ),
                     ],
                     if (widget.wallets.isNotEmpty) ...[
                       const SizedBox(height: Gap.md),

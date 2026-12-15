@@ -30,6 +30,10 @@ import '../providers/transaction_providers.dart';
 import '../widgets/category_suggestion_strip.dart';
 import '../transaction_undo.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../allocation/allocation_offer.dart';
+import '../../../templates/tx_template.dart';
+import '../../domain/tags.dart';
+import '../providers/tag_provider.dart';
 
 class TransactionFormPage extends ConsumerStatefulWidget {
   const TransactionFormPage({super.key, this.initial, this.initialType});
@@ -256,6 +260,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     setState(() => _saving = true);
 
     final actions = ref.read(transactionActionsProvider);
+    final cats = ref.read(categoriesProvider).valueOrNull ?? const [];
     final wallets = ref.read(walletsProvider).valueOrNull ?? const <Wallet>[];
     final walletId = _currentWalletId(wallets);
     HapticFeedback.mediumImpact();
@@ -315,7 +320,85 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     if (!_editing && isSameDay(_date, DateTime.now())) {
       ref.read(reminderProvider.notifier).onTransactionLogged();
     }
+    if (!_editing && _type == EntryType.income) {
+      final category = cats.where((c) => c.id == _categoryId).firstOrNull;
+      await offerSalaryAllocation(
+        context,
+        ref,
+        amount: amount,
+        walletId: walletId,
+        categoryName: category?.name ?? '',
+        date: _date,
+      );
+      if (!mounted) return;
+    }
     context.pop();
+  }
+
+  void _addTag(String tag) {
+    final text = _note.text;
+    final next = '${text.trimRight()}${text.trim().isEmpty ? '' : ' '}#$tag';
+    if (next.length > 200) return;
+    HapticFeedback.selectionClick();
+    _note.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+  }
+
+  Future<void> _saveTemplate() async {
+    final amount = parseAmount(_amount.text) ?? 0;
+    if (amount <= 0 || _categoryId == null) {
+      context.showSnack('Isi nominal dan kategori dulu.', error: true);
+      return;
+    }
+    final wallets = ref.read(walletsProvider).valueOrNull ?? const <Wallet>[];
+    final cats = ref.read(categoriesProvider).valueOrNull ?? const [];
+    final category = cats.where((c) => c.id == _categoryId).firstOrNull;
+    final name = TextEditingController(
+      text: _note.text.trim().isEmpty
+          ? (category?.name ?? '')
+          : _note.text.trim().split(' ').take(3).join(' '),
+    );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Simpan sebagai template'),
+        content: TextField(
+          controller: name,
+          autofocus: true,
+          maxLength: 24,
+          decoration: const InputDecoration(labelText: 'Nama template'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+    final label = name.text.trim();
+    name.dispose();
+    if (ok != true || label.isEmpty || !mounted) return;
+    await ref
+        .read(templatesProvider.notifier)
+        .add(
+          TxTemplate(
+            id: DateTime.now().microsecondsSinceEpoch.toString(),
+            name: label,
+            type: _type,
+            amount: amount,
+            categoryId: _categoryId!,
+            note: _note.text.trim(),
+            walletId: _currentWalletId(wallets),
+          ),
+        );
+    if (mounted) context.showSnack('Template disimpan di beranda.');
   }
 
   Future<void> _delete() async {
@@ -420,6 +503,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     final fin = context.finance;
     final accent = _type == EntryType.income ? fin.income : fin.expense;
     ref.watch(recentHistoryProvider);
+    final allTags = ref.watch(tagSuggestionsProvider);
     final cats = ref.watch(categoriesProvider).valueOrNull ?? const [];
     final options = cats.where((c) => c.type == _type).toList();
     final wallets = ref.watch(walletsProvider).valueOrNull ?? const <Wallet>[];
@@ -633,6 +717,46 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                 });
               },
             ),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _note,
+              builder: (context, value, _) {
+                final used = extractTags(value.text);
+                final tags = [
+                  for (final t in allTags)
+                    if (!used.contains(t)) t,
+                ];
+                return Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tags.isEmpty
+                            ? 'Ketik #tag di catatan, mis. #kantor atau #liburan.'
+                            : 'Tag, ketuk untuk menambah',
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      if (tags.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final t in tags.take(8))
+                              ActionChip(
+                                label: Text('#$t'),
+                                onPressed: () => _addTag(t),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 24),
             Text(
               'Foto struk (opsional)',
@@ -640,6 +764,15 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ),
             const SizedBox(height: 8),
             _buildReceipt(context),
+            if (!_editing)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: OutlinedButton.icon(
+                  onPressed: _saveTemplate,
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('Simpan sebagai template'),
+                ),
+              ),
           ],
         ),
       ),

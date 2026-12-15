@@ -28,6 +28,7 @@ import '../providers/transaction_providers.dart';
 import '../transaction_undo.dart';
 import '../widgets/filter_sheet.dart';
 import '../widgets/transaction_tile.dart';
+import '../providers/tag_provider.dart';
 
 sealed class _Row {}
 
@@ -118,6 +119,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       initial: _adv,
       categories: cats,
       wallets: wallets,
+      tags: ref.read(tagSuggestionsProvider),
     );
     if (res != null && mounted) setState(() => _adv = res);
   }
