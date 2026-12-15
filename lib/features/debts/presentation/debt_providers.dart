@@ -7,6 +7,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/debt_repository.dart';
 import '../domain/debt.dart';
+import '../../recurring/domain/recurring_entry.dart';
 
 final debtRepositoryProvider = Provider<DebtRepository>(
   (ref) => DebtRepository(ref.watch(firestoreProvider)),
@@ -114,6 +115,44 @@ class DebtActions {
       kind: d.kind,
       remaining: d.amount - paid,
       dueDate: d.dueDate,
+    );
+  });
+
+  Future<String?> payInstallment(Debt d) => runGuarded(() async {
+    final inst = d.installment;
+    if (inst == null) throw const AppException('Ini bukan cicilan.');
+    final delta = inst.monthly < d.remaining ? inst.monthly : d.remaining;
+    final paid = await _repo.adjustPaid(_uid, d.id, delta);
+    final due = d.dueDate;
+    final next = (paid >= d.amount || due == null)
+        ? null
+        : nextOccurrence(due, Frequency.monthly, d.date.day);
+    final updated = Debt(
+      id: d.id,
+      person: d.person,
+      kind: d.kind,
+      amount: d.amount,
+      paid: paid,
+      note: d.note,
+      date: d.date,
+      dueDate: next,
+    );
+    await _repo.update(
+      _uid,
+      updated,
+      person: d.person,
+      kind: d.kind,
+      amount: d.amount,
+      note: d.note,
+      date: d.date,
+      dueDate: next,
+    );
+    await _reschedule(
+      id: d.id,
+      person: d.person,
+      kind: d.kind,
+      remaining: d.amount - paid,
+      dueDate: next,
     );
   });
 

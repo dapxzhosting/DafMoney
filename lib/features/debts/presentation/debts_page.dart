@@ -64,6 +64,10 @@ class _DebtsPageState extends ConsumerState<DebtsPage> {
                   ),
                 ],
               ),
+              if (installmentsDue(all) > 0) ...[
+                const SizedBox(height: 12),
+                _DueBanner(amount: installmentsDue(all)),
+              ],
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -108,6 +112,39 @@ class _DebtsPageState extends ConsumerState<DebtsPage> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _DueBanner extends StatelessWidget {
+  const _DueBanner({required this.amount});
+
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: cs.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.event_repeat_rounded, color: cs.onSecondaryContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Beban cicilan per bulan ${Fmt.rupiah(amount)}',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: cs.onSecondaryContainer,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -219,7 +256,16 @@ class _DebtCard extends ConsumerWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (debt.note.isNotEmpty)
+                        if (debt.installment != null)
+                          Text(
+                            'Cicilan ${debt.paidInstallments}/${debt.installment!.tenor} · ${Fmt.rupiah(debt.installment!.monthly)}/bln${debt.installment!.extra.isEmpty ? '' : ' · ${debt.installment!.extra}'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          )
+                        else if (debt.note.isNotEmpty)
                           Text(
                             debt.note,
                             maxLines: 1,
@@ -297,8 +343,23 @@ class _DebtCard extends ConsumerWidget {
                         minimumSize: const Size(0, 40),
                         visualDensity: VisualDensity.compact,
                       ),
-                      onPressed: () => showDebtPaymentSheet(context, debt),
-                      child: Text(isOwe ? 'Bayar' : 'Terima'),
+                      onPressed: debt.installment != null
+                          ? () async {
+                              final err = await ref
+                                  .read(debtActionsProvider)
+                                  .payInstallment(debt);
+                              if (!context.mounted) return;
+                              context.showSnack(
+                                err ?? 'Cicilan bulan ini dicatat.',
+                                error: err != null,
+                              );
+                            }
+                          : () => showDebtPaymentSheet(context, debt),
+                      child: Text(
+                        debt.installment != null
+                            ? 'Bayar cicilan'
+                            : (isOwe ? 'Bayar' : 'Terima'),
+                      ),
                     )
                   else
                     TextButton(

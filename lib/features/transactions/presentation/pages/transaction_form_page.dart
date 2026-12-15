@@ -34,6 +34,7 @@ import '../../../allocation/allocation_offer.dart';
 import '../../../templates/tx_template.dart';
 import '../../domain/tags.dart';
 import '../providers/tag_provider.dart';
+import '../widgets/split_sheet.dart';
 
 class TransactionFormPage extends ConsumerStatefulWidget {
   const TransactionFormPage({super.key, this.initial, this.initialType});
@@ -399,6 +400,57 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           ),
         );
     if (mounted) context.showSnack('Template disimpan di beranda.');
+  }
+
+  Future<void> _split() async {
+    final amount = parseAmount(_amount.text) ?? 0;
+    final cats = (ref.read(categoriesProvider).valueOrNull ?? const [])
+        .where((c) => c.type == _type)
+        .toList();
+    if (amount <= 0) {
+      context.showSnack('Isi nominal total dulu.', error: true);
+      return;
+    }
+    if (cats.length < 2) {
+      context.showSnack('Perlu minimal dua kategori.', error: true);
+      return;
+    }
+    final parts = await showSplitSheet(
+      context,
+      total: amount,
+      options: cats,
+      firstCategoryId: _categoryId,
+    );
+    if (parts == null || !mounted) return;
+    setState(() => _saving = true);
+    final wallets = ref.read(walletsProvider).valueOrNull ?? const <Wallet>[];
+    final walletId = _currentWalletId(wallets);
+    final actions = ref.read(transactionActionsProvider);
+    final note = _note.text.trim();
+    HapticFeedback.mediumImpact();
+    String? err;
+    for (var i = 0; i < parts.length; i++) {
+      err ??= await actions.add(
+        type: _type,
+        amount: parts[i].amount,
+        categoryId: parts[i].categoryId,
+        note: note,
+        date: _date,
+        walletId: walletId,
+        receipt: i == 0 ? _newReceipt : null,
+      );
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (err != null) {
+      context.showSnack(err, error: true);
+      return;
+    }
+    SoundService.playDong();
+    if (isSameDay(_date, DateTime.now())) {
+      ref.read(reminderProvider.notifier).onTransactionLogged();
+    }
+    context.pop();
   }
 
   Future<void> _delete() async {
@@ -767,10 +819,21 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             if (!_editing)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: OutlinedButton.icon(
-                  onPressed: _saveTemplate,
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Simpan sebagai template'),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : _split,
+                      icon: const Icon(Icons.call_split_rounded),
+                      label: const Text('Pecah ke beberapa kategori'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _saveTemplate,
+                      icon: const Icon(Icons.bookmark_add_outlined),
+                      label: const Text('Simpan sebagai template'),
+                    ),
+                  ],
                 ),
               ),
           ],

@@ -30,6 +30,11 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   final _person = TextEditingController();
   final _amount = TextEditingController();
   final _note = TextEditingController();
+  final _tenor = TextEditingController();
+  final _monthly = TextEditingController();
+  Installment? _inst;
+  bool _installment = false;
+  String? _tenorError;
   late DebtKind _kind;
   late DateTime _date;
   DateTime? _due;
@@ -45,7 +50,8 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
     _date = d?.date ?? dateOnly(DateTime.now());
     _due = d?.dueDate;
     _person.text = d?.person ?? '';
-    _note.text = d?.note ?? '';
+    _inst = d?.installment;
+    _note.text = _inst?.extra ?? d?.note ?? '';
     if (d != null) _amount.text = ThousandsFormatter.format('${d.amount}');
   }
 
@@ -54,14 +60,24 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
     _person.dispose();
     _amount.dispose();
     _note.dispose();
+    _tenor.dispose();
+    _monthly.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final person = _person.text.trim();
-    final amount = parseAmount(_amount.text);
+    final tenor = int.tryParse(_tenor.text.trim());
+    final monthly = parseAmount(_monthly.text);
+    final newInst = _installment && widget.initial == null;
+    final amount = newInst
+        ? (tenor != null && monthly != null ? tenor * monthly : null)
+        : parseAmount(_amount.text);
     final paid = widget.initial?.paid ?? 0;
     setState(() {
+      _tenorError = newInst && (tenor == null || tenor < 1 || tenor > 120)
+          ? 'Tenor 1 sampai 120 bulan'
+          : null;
       _personError = person.isEmpty
           ? 'Nama wajib diisi'
           : (person.length > 60 ? 'Maksimal 60 karakter' : null);
@@ -71,17 +87,29 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
                 ? 'Lebih kecil dari yang sudah dibayar (${Fmt.rupiah(paid)})'
                 : null);
     });
-    if (_personError != null || _amountError != null) return;
+    if (_personError != null || _amountError != null || _tenorError != null) {
+      return;
+    }
+    if (newInst && _due == null) {
+      context.showSnack('Isi jatuh tempo cicilan pertama.', error: true);
+      return;
+    }
     setState(() => _saving = true);
     final a = ref.read(debtActionsProvider);
-    final note = _note.text.trim();
+    var note = _note.text.trim();
+    if (newInst) {
+      note = Installment(tenor!, monthly!, '').compose(note);
+    } else if (_inst != null) {
+      note = _inst!.compose(note);
+    }
+    if (note.length > 200) note = note.substring(0, 200);
     final err = widget.initial == null
         ? await a.add(
             person: person,
             kind: _kind,
             amount: amount!,
             note: note,
-            date: _date,
+            date: newInst ? (_due ?? _date) : _date,
             dueDate: _due,
           )
         : await a.update(
@@ -96,6 +124,13 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
     if (!mounted) return;
     setState(() => _saving = false);
     context.closeSheetWithResult(err);
+  }
+
+  String? _totalHint() {
+    final tenor = int.tryParse(_tenor.text.trim());
+    final monthly = parseAmount(_monthly.text);
+    if (tenor == null || monthly == null) return null;
+    return 'Total ${Fmt.rupiah(tenor * monthly)}';
   }
 
   @override
@@ -127,11 +162,38 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        AmountField(
-          controller: _amount,
-          label: 'Jumlah',
-          errorText: _amountError,
-        ),
+        if (widget.initial == null && _kind == DebtKind.owe)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Cicilan bulanan'),
+            subtitle: const Text('Kartu kredit, paylater, atau kredit barang'),
+            value: _installment,
+            onChanged: (v) => setState(() => _installment = v),
+          ),
+        if (_installment && widget.initial == null) ...[
+          AmountField(
+            controller: _monthly,
+            label: 'Cicilan per bulan',
+            errorText: _amountError,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _tenor,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Tenor (bulan)',
+              errorText: _tenorError,
+              helperText: _totalHint(),
+            ),
+          ),
+        ] else
+          AmountField(
+            controller: _amount,
+            label: 'Jumlah',
+            errorText: _amountError,
+          ),
         const SizedBox(height: 16),
         TextField(
           controller: _note,
@@ -148,7 +210,9 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
         ),
         const SizedBox(height: 16),
         DateField(
-          label: 'Jatuh tempo (opsional)',
+          label: _installment && widget.initial == null
+              ? 'Jatuh tempo cicilan pertama'
+              : 'Jatuh tempo (opsional)',
           value: _due,
           clearable: true,
           onChanged: (d) => setState(() => _due = d),
