@@ -20,6 +20,7 @@ import 'widgets/app_lock_section.dart';
 import 'widgets/sound_section.dart';
 import '../../smart/presentation/smart_page.dart';
 import '../../allocation/allocation_page.dart';
+import '../../dashboard/presentation/home_layout.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -199,6 +200,14 @@ class SettingsPage extends ConsumerWidget {
                   SettingsGroup(title: 'Catat cepat', children: [QuickEntrySection()]),
                   SettingsGroup(title: 'Suara', children: [SoundSection()]),
                 ]),
+              ),
+              _Tile(
+                icon: Icons.dashboard_customize_rounded,
+                title: 'Susunan beranda',
+                subtitle: 'Urutkan dan sembunyikan kartu',
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(builder: (_) => const HomeLayoutPage()),
+                ),
               ),
               _Tile(
                 icon: Icons.palette_rounded,

@@ -51,6 +51,47 @@ abstract class AppTheme {
           color: scheme.onSurface,
         ),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: black
+            ? const Color(0xFF0B0B0B)
+            : (isDark ? const Color(0xFF171E1B) : Colors.white),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: black
+            ? const Color(0xFF0B0B0B)
+            : (isDark ? const Color(0xFF171E1B) : Colors.white),
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        selectedColor: scheme.primaryContainer,
+        labelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      dividerTheme: DividerThemeData(
+        space: 1,
+        thickness: 1,
+        color: scheme.outlineVariant.withValues(alpha: 0.5),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         color: black

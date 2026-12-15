@@ -35,6 +35,7 @@ import '../../../templates/tx_template.dart';
 import '../../domain/tags.dart';
 import '../providers/tag_provider.dart';
 import '../widgets/split_sheet.dart';
+import '../widgets/amount_keypad.dart';
 
 class TransactionFormPage extends ConsumerStatefulWidget {
   const TransactionFormPage({super.key, this.initial, this.initialType});
@@ -60,6 +61,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   bool _autoPicked = false;
   List<CategoryHint> _hints = const [];
   bool _saving = false;
+  String? _amountError;
 
   String? _walletId;
   bool _walletTouched = false;
@@ -256,7 +258,10 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     }
     if (!valid) return;
     final amount = parseAmount(_amount.text) ?? 0;
-    if (amount <= 0) return;
+    if (amount <= 0) {
+      setState(() => _amountError = 'Masukkan jumlah lebih dari 0');
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
 
@@ -334,6 +339,32 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       if (!mounted) return;
     }
     context.pop();
+  }
+
+  void _typeAmount(String digits) {
+    final raw = _amount.text.replaceAll('.', '');
+    final next = ThousandsFormatter.format('$raw$digits');
+    if (next.replaceAll('.', '').length > 11) return;
+    setState(() {
+      _amount.text = next;
+      _amountError = null;
+    });
+  }
+
+  void _backspaceAmount() {
+    final raw = _amount.text.replaceAll('.', '');
+    if (raw.isEmpty) return;
+    setState(() {
+      _amount.text = ThousandsFormatter.format(raw.substring(0, raw.length - 1));
+    });
+  }
+
+  void _addAmount(int value) {
+    final next = (parseAmount(_amount.text) ?? 0) + value;
+    setState(() {
+      _amount.text = ThousandsFormatter.format('$next');
+      _amountError = null;
+    });
   }
 
   void _addTag(String tag) {
@@ -575,10 +606,23 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: PrimaryButton(
-            label: _editing ? 'Simpan perubahan' : 'Simpan transaksi',
-            loading: _saving,
-            onPressed: _save,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (MediaQuery.of(context).viewInsets.bottom == 0) ...[
+                AmountKeypad(
+                  onDigits: _typeAmount,
+                  onBackspace: _backspaceAmount,
+                  onClear: () => setState(() => _amount.clear()),
+                ),
+                const SizedBox(height: 8),
+              ],
+              PrimaryButton(
+                label: _editing ? 'Simpan perubahan' : 'Simpan transaksi',
+                loading: _saving,
+                onPressed: _save,
+              ),
+            ],
           ),
         ),
       ),
@@ -619,33 +663,43 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                 }),
               ),
             ),
-            const SizedBox(height: 24),
-            Text(
-              'Jumlah',
-              style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
+            const SizedBox(height: 20),
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Rp ${_amount.text.isEmpty ? '0' : _amount.text}',
+                  style: tt.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: _amount.text.isEmpty
+                        ? cs.onSurfaceVariant.withValues(alpha: 0.5)
+                        : accent,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _amount,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                ThousandsFormatter(),
+            if (_amountError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Center(
+                  child: Text(
+                    _amountError!,
+                    style: tt.bodySmall?.copyWith(color: cs.error),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final v in const [10000, 20000, 50000, 100000])
+                  ActionChip(
+                    label: Text('+${Fmt.rupiahCompact(v)}'),
+                    onPressed: () => _addAmount(v),
+                  ),
               ],
-              style: tt.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: accent,
-              ),
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: (v) {
-                final n = parseAmount(v ?? '');
-                if (n == null || n <= 0) return 'Masukkan jumlah lebih dari 0';
-                return null;
-              },
-              decoration: const InputDecoration(
-                prefixText: 'Rp ',
-                hintText: '0',
-              ),
             ),
             const SizedBox(height: 24),
             Text(

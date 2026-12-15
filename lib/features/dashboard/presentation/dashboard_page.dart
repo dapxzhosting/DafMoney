@@ -54,6 +54,7 @@ import '../../wallets/presentation/providers/wallet_providers.dart';
 import '../../wallets/presentation/wallet_style.dart';
 import '../../../core/widgets/motion.dart';
 import '../../templates/template_strip.dart';
+import 'home_layout.dart';
 
 final dashboardRangeProvider = Provider.autoDispose<DateRange>((ref) {
   final m = ref.watch(selectedMonthProvider);
@@ -261,6 +262,94 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       }
     }
 
+    final slices = buildSlices(byCategory(monthTxnsAll, EntryType.expense), cats);
+
+    Widget? section(String key) {
+      switch (key) {
+        case 'insights':
+          if (monthTxnsAll.isEmpty) return null;
+          return InsightsCarousel(
+            insights: insights,
+            storyTitle: 'Kilas ${Fmt.monthYear(month)}',
+            onOpenStory: () => _openStory(monthTxnsAll, allTxns ?? const []),
+            yearTitle: 'Kilas Tahun ${month.year}',
+            onOpenYearStory: () => _openYearStory(month.year),
+            onShareInsight: (i) => _shareInsight(i, month),
+          );
+        case 'wallets':
+          return const _WalletStrip();
+        case 'challenge':
+          return const ChallengeCard();
+        case 'budgets':
+          if (budgetList.isEmpty) return null;
+          return _SectionCard(
+            title: 'Anggaran bulan ini',
+            actionLabel: 'Lihat',
+            onAction: () => context.go(AppRoutes.budgets),
+            child: Column(
+              children: [
+                for (final p in budgetList.take(3)) _BudgetRow(progress: p),
+              ],
+            ),
+          );
+        case 'recent':
+          return AsyncView<List<MoneyTransaction>>(
+            value: txAsync,
+            loading: const SkeletonList(padding: EdgeInsets.zero, count: 3),
+            onRetry: () => ref.invalidate(transactionsByRangeProvider),
+            data: (_) {
+              final recent = monthTxnsAll.take(5).toList();
+              return _SectionCard(
+                title: 'Transaksi terbaru',
+                actionLabel: 'Semua',
+                onAction: () => context.go(AppRoutes.transactions),
+                child: recent.isEmpty
+                    ? const _Hint('Belum ada transaksi bulan ini.')
+                    : Column(
+                        children: [
+                          for (final t in recent)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Gap.xs),
+                              child: TransactionTile(
+                                transaction: t,
+                                categories: cats,
+                                wallets: wallets,
+                                showDate: true,
+                                onTap: () => context.push(
+                                  AppRoutes.transactionForm,
+                                  extra: t,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              );
+            },
+          );
+        case 'categories':
+          if (allTxns == null) return null;
+          return _SectionCard(
+            title: 'Pengeluaran per kategori',
+            child: slices.isEmpty
+                ? const _Hint('Belum ada pengeluaran bulan ini.')
+                : CategoryDonut(slices: slices, centerLabel: 'Total'),
+          );
+        case 'trend':
+          if (allTxns == null) return null;
+          return _SectionCard(
+            title: 'Tren 6 bulan',
+            child: MonthBarChart(
+              data: byMonth(
+                allTxns,
+                DateTime(month.year, month.month - 5),
+                6,
+              ),
+            ),
+          );
+      }
+      return null;
+    }
+
     return PopScope(
       canPop: !_dialOpen,
       onPopInvokedWithResult: (didPop, _) {
@@ -329,125 +418,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       const SizedBox(height: Gap.md),
                       const _QuickActions(),
                       const SizedBox(height: Gap.lg),
-                      if (monthTxnsAll.isNotEmpty) ...[
-                        InsightsCarousel(
-                          insights: insights,
-                          storyTitle: 'Kilas ${Fmt.monthYear(month)}',
-                          onOpenStory: () =>
-                              _openStory(monthTxnsAll, allTxns ?? const []),
-                          yearTitle: 'Kilas Tahun ${month.year}',
-                          onOpenYearStory: () => _openYearStory(month.year),
-                          onShareInsight: (i) => _shareInsight(i, month),
-                        ),
-                        const SizedBox(height: Gap.lg),
-                      ],
-                      const _WalletStrip(),
-                      const SizedBox(height: Gap.lg),
-                      const ChallengeCard(),
-                      const SizedBox(height: Gap.lg),
-                      AsyncView<List<MoneyTransaction>>(
-                        value: txAsync,
-                        loading: const SkeletonList(
-                          padding: EdgeInsets.zero,
-                          count: 3,
-                        ),
-                        onRetry: () =>
-                            ref.invalidate(transactionsByRangeProvider),
-                        data: (all) {
-                          final range = DateRange.month(month);
-                          final monthTxns = all
-                              .where((t) => range.contains(t.date))
-                              .toList();
-                          final slices = buildSlices(
-                            byCategory(monthTxns, EntryType.expense),
-                            cats,
-                          );
-                          final trend = byMonth(
-                            all,
-                            DateTime(month.year, month.month - 5),
-                            6,
-                          );
-                          final recent = monthTxns.take(5).toList();
-                          final topBudgets = budgetList.take(3).toList();
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children:
-                                <Widget>[
-                                      if (topBudgets.isNotEmpty) ...[
-                                        _SectionCard(
-                                          title: 'Anggaran bulan ini',
-                                          actionLabel: 'Lihat',
-                                          onAction: () =>
-                                              context.go(AppRoutes.budgets),
-                                          child: Column(
-                                            children: [
-                                              for (final p in topBudgets)
-                                                _BudgetRow(progress: p),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(height: Gap.lg),
-                                      ],
-                                      _SectionCard(
-                                        title: 'Transaksi terbaru',
-                                        actionLabel: 'Semua',
-                                        onAction: () =>
-                                            context.go(AppRoutes.transactions),
-                                        child: recent.isEmpty
-                                            ? const _Hint(
-                                                'Belum ada transaksi bulan ini.',
-                                              )
-                                            : Column(
-                                                children: [
-                                                  for (final t in recent)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            bottom: Gap.xs,
-                                                          ),
-                                                      child: TransactionTile(
-                                                        transaction: t,
-                                                        categories: cats,
-                                                        wallets: wallets,
-                                                        showDate: true,
-                                                        onTap: () => context.push(
-                                                          AppRoutes
-                                                              .transactionForm,
-                                                          extra: t,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                      ),
-                                      const SizedBox(height: Gap.lg),
-                                      _SectionCard(
-                                        title: 'Pengeluaran per kategori',
-                                        child: slices.isEmpty
-                                            ? const _Hint(
-                                                'Belum ada pengeluaran bulan ini.',
-                                              )
-                                            : CategoryDonut(
-                                                slices: slices,
-                                                centerLabel: 'Total',
-                                              ),
-                                      ),
-                                      const SizedBox(height: Gap.lg),
-                                      _SectionCard(
-                                        title: 'Tren 6 bulan',
-                                        child: MonthBarChart(data: trend),
-                                      ),
-                                    ]
-                                    .animate(interval: 60.ms)
-                                    .fadeIn(duration: 350.ms)
-                                    .slideY(
-                                      begin: 0.04,
-                                      curve: Curves.easeOutCubic,
-                                    ),
-                          );
-                        },
-                      ),
+                      for (final key in ref.watch(homeLayoutProvider).visible)
+                        if (section(key) case final w?) ...[
+                          w,
+                          const SizedBox(height: Gap.lg),
+                        ],
                     ],
                   ),
                 ),
