@@ -205,20 +205,27 @@ class BudgetsPage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        for (final p in sorted)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _BudgetCard(
-                              progress: p,
-                              onTap: () => showBudgetSheet(
-                                context,
-                                month: month,
-                                choices: const [],
-                                existing: p.budget,
-                                existingCategory: cats[p.budget.categoryId],
+                        GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.9,
+                          children: [
+                            for (final p in sorted)
+                              _BudgetCard(
+                                progress: p,
+                                onTap: () => showBudgetSheet(
+                                  context,
+                                  month: month,
+                                  choices: const [],
+                                  existing: p.budget,
+                                  existingCategory: cats[p.budget.categoryId],
+                                ),
                               ),
-                            ),
-                          ),
+                          ],
+                        ),
                       ],
                     );
                   },
@@ -317,52 +324,45 @@ class _BudgetCard extends ConsumerWidget {
 
     return AppCard(
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(30),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   CategoryAvatar(icon: look.icon, color: look.color, size: 40),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          look.name,
-                          style: tt.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          '${Fmt.rupiah(progress.spent)} dari ${Fmt.rupiah(progress.budget.amount)}',
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const Spacer(),
                   Text(
                     Fmt.percent(progress.ratio),
-                    style: tt.titleSmall?.copyWith(
+                    style: tt.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: color,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const Spacer(),
+              Text(
+                look.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(
+                'dari ${Fmt.rupiahCompact(progress.budget.amount)}',
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(height: 10),
               _Bar(value: progress.ratio, color: color),
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
+              FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   over
-                      ? 'Melebihi ${Fmt.rupiah(-progress.remaining)}'
+                      ? 'Lebih ${Fmt.rupiah(-progress.remaining)}'
                       : 'Sisa ${Fmt.rupiah(progress.remaining)}',
                   style: tt.bodySmall?.copyWith(
                     color: color,

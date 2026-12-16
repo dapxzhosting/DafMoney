@@ -102,20 +102,31 @@ class WalletsPage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  for (final w in list) ...[
-                    _WalletCard(
-                      wallet: w,
-                      balance: w.initialBalance + (totals[w.id]?.total ?? 0),
-                      onTap: () => showWalletSheet(context, initial: w),
-                      onAdjust: () => showWalletAdjustSheet(
-                        context,
-                        wallet: w,
-                        balance: w.initialBalance + (totals[w.id]?.total ?? 0),
-                      ),
-                      onDelete: () => _delete(context, ref, w),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.05,
+                    children: [
+                      for (final w in list)
+                        _WalletCard(
+                          wallet: w,
+                          balance:
+                              w.initialBalance + (totals[w.id]?.total ?? 0),
+                          onTap: () => showWalletSheet(context, initial: w),
+                          onAdjust: () => showWalletAdjustSheet(
+                            context,
+                            wallet: w,
+                            balance:
+                                w.initialBalance + (totals[w.id]?.total ?? 0),
+                          ),
+                          onDelete: () => _delete(context, ref, w),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   if (unassigned != null && (unassigned.total != 0))
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
@@ -216,47 +227,55 @@ class _WalletCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final fin = context.finance;
+    final base = Theme.of(context).cardTheme.color ?? cs.surface;
     return AppCard(
+      color: Color.alphaBlend(wallet.color.withValues(alpha: 0.14), base),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(30),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(16, 14, 6, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CategoryAvatar(icon: wallet.icon, color: wallet.color),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      wallet.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tt.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    AnimatedAmount(
-                      value: balance,
-                      style: tt.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: balance < 0 ? fin.expense : cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              Row(
+                children: [
+                  CategoryAvatar(icon: wallet.icon, color: wallet.color),
+                  const Spacer(),
+                  PopupMenuButton<int>(
+                    icon: Icon(Icons.more_vert_rounded, color: cs.onSurfaceVariant),
+                    onSelected: (v) => v == 0 ? onAdjust() : onDelete(),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 0, child: Text('Tambah selisih')),
+                      PopupMenuItem(value: 1, child: Text('Hapus dompet')),
+                    ],
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Text(
+                  wallet.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
-              IconButton(
-                tooltip: 'Tambah selisih',
-                onPressed: onAdjust,
-                icon: Icon(Icons.add_card_rounded, color: cs.primary),
-              ),
-              IconButton(
-                onPressed: onDelete,
-                icon: Icon(Icons.delete_outline_rounded, color: cs.error),
+              const SizedBox(height: 2),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedAmount(
+                    value: balance,
+                    style: tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: balance < 0 ? fin.expense : cs.onSurface,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
