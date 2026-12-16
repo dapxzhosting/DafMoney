@@ -98,6 +98,7 @@ class WalletsPage extends ConsumerWidget {
                         (
                           w.color,
                           w.initialBalance + (totals[w.id]?.total ?? 0),
+                          w.name,
                         ),
                     ],
                   ),
@@ -108,7 +109,7 @@ class WalletsPage extends ConsumerWidget {
                     crossAxisCount: 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 1.05,
+                    childAspectRatio: 1.4,
                     children: [
                       for (final w in list)
                         _WalletCard(
@@ -147,59 +148,113 @@ class _TotalCard extends StatelessWidget {
   const _TotalCard({required this.total, required this.parts});
 
   final int total;
-  final List<(Color, int)> parts;
+  final List<(Color, int, String)> parts;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final dark = cs.brightness == Brightness.dark;
+    const white = Colors.white;
     final positive = [
       for (final p in parts)
         if (p.$2 > 0) p,
     ];
+    final sum = positive.fold<int>(0, (s, p) => s + p.$2);
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: cs.primaryContainer,
-        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          colors: [
+            Color.lerp(cs.primary, Colors.black, dark ? 0.40 : 0.06)!,
+            Color.lerp(cs.primary, Colors.black, 0.72)!,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border(left: BorderSide(color: cs.primary, width: 6)),
       ),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Total saldo',
-            style: tt.labelLarge?.copyWith(color: cs.onPrimaryContainer),
+          Row(
+            children: [
+              Text(
+                'TOTAL SALDO',
+                style: tt.labelSmall?.copyWith(
+                  color: white.withValues(alpha: 0.8),
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${parts.length} dompet',
+                style: tt.labelSmall?.copyWith(
+                  color: white.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          AnimatedAmount(
-            value: total,
-            style: tt.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: cs.onPrimaryContainer,
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: AnimatedAmount(
+              value: total,
+              style: tt.displaySmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: white,
+                letterSpacing: -1,
+              ),
             ),
           ),
-          if (positive.length > 1) ...[
+          if (positive.length > 1 && sum > 0) ...[
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 12,
+              child: Row(
+                children: [
+                  for (var i = 0; i < positive.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 2),
+                    Expanded(
+                      flex: positive[i].$2,
+                      child: ColoredBox(color: positive[i].$1),
+                    ),
+                  ],
+                ],
+              ),
+            ),
             const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: SizedBox(
-                height: 10,
+            for (final p in positive.take(4))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
                 child: Row(
                   children: [
-                    for (final p in positive)
-                      Expanded(
-                        flex: p.$2,
-                        child: ColoredBox(color: p.$1),
+                    Container(width: 10, height: 10, color: p.$1),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        p.$3,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(
+                          color: white.withValues(alpha: 0.9),
+                        ),
                       ),
+                    ),
+                    Text(
+                      '${(p.$2 * 100 / sum).round()}%',
+                      style: tt.bodySmall?.copyWith(
+                        color: white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Sebaran saldo per dompet',
-              style: tt.bodySmall?.copyWith(color: cs.onPrimaryContainer),
-            ),
           ],
         ],
       ),
@@ -234,35 +289,45 @@ class _WalletCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 6, 16),
+          padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 children: [
                   CategoryAvatar(icon: wallet.icon, color: wallet.color),
-                  const Spacer(),
-                  PopupMenuButton<int>(
-                    icon: Icon(Icons.more_vert_rounded, color: cs.onSurfaceVariant),
-                    onSelected: (v) => v == 0 ? onAdjust() : onDelete(),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 0, child: Text('Tambah selisih')),
-                      PopupMenuItem(value: 1, child: Text('Hapus dompet')),
-                    ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      wallet.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: PopupMenuButton<int>(
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        Icons.more_vert_rounded,
+                        size: 20,
+                        color: cs.onSurfaceVariant,
+                      ),
+                      onSelected: (v) => v == 0 ? onAdjust() : onDelete(),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 0, child: Text('Tambah selisih')),
+                        PopupMenuItem(value: 1, child: Text('Hapus dompet')),
+                      ],
+                    ),
                   ),
                 ],
               ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: Text(
-                  wallet.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.only(right: 10),
                 child: FittedBox(

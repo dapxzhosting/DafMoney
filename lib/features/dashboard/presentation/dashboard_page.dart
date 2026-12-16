@@ -751,25 +751,6 @@ class _Glow extends StatelessWidget {
   );
 }
 
-class _Ring extends StatelessWidget {
-  const _Ring({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      border: Border.all(
-        color: Colors.white.withValues(alpha: 0.12),
-        width: 1.5,
-      ),
-    ),
-  );
-}
-
 class _SparklinePainter extends CustomPainter {
   _SparklinePainter(this.values);
 
@@ -968,46 +949,57 @@ class _HeroPanel extends ConsumerWidget {
     final notifier = ref.read(selectedMonthProvider.notifier);
     final dark = cs.brightness == Brightness.dark;
     final top = MediaQuery.paddingOf(context).top;
-    final white = Colors.white;
+    const white = Colors.white;
 
-    Widget chevron(IconData icon, int delta) => IconButton(
-      visualDensity: VisualDensity.compact,
-      onPressed: () {
-        HapticFeedback.selectionClick();
-        notifier.shift(delta);
-      },
-      icon: Icon(icon, color: white, size: 20),
-    );
+    Widget roundButton(IconData icon, String tip, VoidCallback onTap) {
+      return Tooltip(
+        message: tip,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: white.withValues(alpha: 0.16),
+            ),
+            child: Icon(icon, size: 20, color: white),
+          ),
+        ),
+      );
+    }
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(Gap.page, top + 14, Gap.page, 70),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Color.lerp(cs.primary, Colors.black, dark ? 0.42 : 0.08)!,
-                Color.lerp(cs.primary, Colors.black, 0.7)!,
+                Color.lerp(cs.primary, Colors.black, dark ? 0.40 : 0.06)!,
+                Color.lerp(cs.primary, Colors.black, 0.72)!,
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(44),
-            ),
           ),
-          child: ClipRRect(
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -90,
-                  right: -70,
-                  child: _Glow(size: 240, alpha: 0.14),
-                ),
-                Positioned(top: 90, left: -30, child: _Ring(size: 90)),
-                Column(
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+              Positioned(
+                top: -110,
+                right: -80,
+                child: _Glow(size: 260, alpha: 0.14),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(Gap.page, top + 14, Gap.page, 74),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -1019,7 +1011,7 @@ class _HeroPanel extends ConsumerWidget {
                             radius: 20,
                             backgroundColor: white.withValues(alpha: 0.22),
                             child: name == null || name!.isEmpty
-                                ? Icon(Icons.person_rounded, color: white)
+                                ? const Icon(Icons.person_rounded, color: white)
                                 : Text(
                                     name!.characters.first.toUpperCase(),
                                     style: tt.titleMedium?.copyWith(
@@ -1052,61 +1044,85 @@ class _HeroPanel extends ConsumerWidget {
                             ],
                           ),
                         ),
+                        roundButton(
+                          hidden
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_rounded,
+                          hidden ? 'Tampilkan saldo' : 'Sembunyikan saldo',
+                          () => ref.read(hideBalanceProvider.notifier).toggle(),
+                        ),
+                        const SizedBox(width: 8),
+                        roundButton(
+                          Icons.settings_rounded,
+                          'Pengaturan',
+                          () => context.push(AppRoutes.settings),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 26),
+                    Row(
+                      children: [
                         Container(
-                          decoration: BoxDecoration(
-                            color: white.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(40),
+                          width: 3,
+                          height: 14,
+                          color: white.withValues(alpha: 0.7),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'TOTAL SALDO',
+                          style: tt.labelSmall?.copyWith(
+                            color: white.withValues(alpha: 0.8),
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w700,
                           ),
+                        ),
+                        const Spacer(),
+                        InkWell(
+                          onTap: notifier.reset,
                           child: Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              chevron(Icons.chevron_left_rounded, -1),
-                              GestureDetector(
-                                onTap: notifier.reset,
-                                child: Text(
-                                  Fmt.monthYear(month),
-                                  style: tt.labelLarge?.copyWith(
-                                    color: white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () {
+                                  HapticFeedback.selectionClick();
+                                  notifier.shift(-1);
+                                },
+                                icon: const Icon(
+                                  Icons.chevron_left_rounded,
+                                  color: white,
+                                  size: 20,
                                 ),
                               ),
-                              chevron(Icons.chevron_right_rounded, 1),
+                              Text(
+                                Fmt.monthYear(month),
+                                style: tt.labelLarge?.copyWith(
+                                  color: white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () {
+                                  HapticFeedback.selectionClick();
+                                  notifier.shift(1);
+                                },
+                                icon: const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: white,
+                                  size: 20,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 28),
-                    Row(
-                      children: [
-                        Text(
-                          'Total saldo',
-                          style: tt.bodyMedium?.copyWith(
-                            color: white.withValues(alpha: 0.8),
-                          ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            ref.read(hideBalanceProvider.notifier).toggle();
-                          },
-                          icon: Icon(
-                            hidden
-                                ? Icons.visibility_off_rounded
-                                : Icons.visibility_rounded,
-                            size: 18,
-                            color: white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ],
-                    ),
+                    const SizedBox(height: 6),
                     if (total == null)
                       SkeletonBox(
                         width: 220,
-                        height: 44,
-                        radius: 14,
+                        height: 48,
+                        radius: 0,
                         color: white.withValues(alpha: 0.22),
                       )
                     else
@@ -1115,10 +1131,11 @@ class _HeroPanel extends ConsumerWidget {
                         alignment: Alignment.centerLeft,
                         child: AnimatedAmount(
                           value: total!,
-                          style: tt.displaySmall?.copyWith(
+                          style: tt.displayMedium?.copyWith(
                             color: white,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -1,
+                            letterSpacing: -1.5,
+                            height: 1.05,
                           ),
                         ),
                       ),
@@ -1133,25 +1150,55 @@ class _HeroPanel extends ConsumerWidget {
                         ),
                       ),
                     if (sparkline.length >= 2) ...[
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
                       SizedBox(
-                        height: 42,
+                        height: 44,
                         child: CustomPaint(
                           painter: _SparklinePainter(sparkline),
                           size: Size.infinite,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Pergerakan 7 hari terakhir',
+                        style: tt.labelSmall?.copyWith(
+                          color: white.withValues(alpha: 0.65),
+                        ),
+                      ),
                     ],
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        Positioned(left: Gap.page, right: Gap.page, bottom: -34, child: const _ActionDock()),
+        Positioned(
+          left: Gap.page,
+          right: Gap.page,
+          bottom: -34,
+          child: const _ActionDock(),
+        ),
       ],
     );
   }
+}
+
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.05)
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 32) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y < size.height; y += 32) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ActionDock extends StatelessWidget {
