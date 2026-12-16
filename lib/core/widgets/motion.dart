@@ -76,7 +76,7 @@ class StaggerIn extends StatefulWidget {
     required this.child,
     this.index = 0,
     this.step = const Duration(milliseconds: 60),
-    this.offset = 18,
+    this.offset = 30,
     this.maxIndex = 10,
   });
 
@@ -125,7 +125,7 @@ class _StaggerInState extends State<StaggerIn>
         opacity: _t.value,
         child: Transform.translate(
           offset: Offset(0, (1 - _t.value) * widget.offset),
-          child: child,
+          child: Transform.scale(scale: 0.92 + 0.08 * _t.value, child: child),
         ),
       ),
     );
@@ -149,11 +149,11 @@ CustomTransitionPage<T> smoothPage<T>(GoRouterState state, Widget child) {
         opacity: Tween<double>(begin: 0, end: 1).animate(curved),
         child: SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0, 0.06),
+            begin: const Offset(0.12, 0),
             end: Offset.zero,
           ).animate(curved),
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.98, end: 1).animate(curved),
+            scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
             child: FadeTransition(
               opacity: Tween<double>(begin: 1, end: 0.6).animate(out),
               child: child,

@@ -12,6 +12,7 @@ import '../domain/no_spend_challenge.dart';
 import 'challenge_providers.dart';
 import 'challenge_setup_sheet.dart';
 import 'challenge_widgets.dart';
+import '../../../core/widgets/app_card.dart';
 
 class ChallengePage extends ConsumerWidget {
   const ChallengePage({super.key});
@@ -288,7 +289,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Card(
+    return AppCard(
       child: Padding(
         padding: const EdgeInsets.all(Gap.md),
         child: Column(
@@ -319,7 +320,7 @@ class _Stat extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     return Expanded(
-      child: Card(
+      child: AppCard(
         child: Padding(
           padding: const EdgeInsets.all(Gap.sm + 2),
           child: Column(

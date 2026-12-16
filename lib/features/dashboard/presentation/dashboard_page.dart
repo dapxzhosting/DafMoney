@@ -55,6 +55,7 @@ import '../../wallets/presentation/wallet_style.dart';
 import '../../../core/widgets/motion.dart';
 import '../../templates/template_strip.dart';
 import 'home_layout.dart';
+import '../../../core/widgets/app_card.dart';
 
 final dashboardRangeProvider = Provider.autoDispose<DateRange>((ref) {
   final m = ref.watch(selectedMonthProvider);
@@ -1190,7 +1191,7 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return AppCard(
       child: Padding(
         padding: const EdgeInsets.all(Gap.md),
         child: Column(

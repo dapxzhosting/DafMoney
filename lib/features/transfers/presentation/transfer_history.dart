@@ -8,6 +8,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../wallets/presentation/providers/wallet_providers.dart';
 import '../domain/wallet_transfer.dart';
 import 'transfer_providers.dart';
+import '../../../core/widgets/app_card.dart';
 
 class TransferHistory extends ConsumerWidget {
   const TransferHistory({super.key});
@@ -29,7 +30,7 @@ class TransferHistory extends ConsumerWidget {
         const SectionHeader(title: 'Transfer terbaru'),
         const SizedBox(height: 8),
         for (final t in recent)
-          Card(
+          AppCard(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: CircleAvatar(

@@ -7,6 +7,7 @@ import '../../core/utils/snackbar.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/form_bits.dart';
 import 'wishlist.dart';
+import '../../core/widgets/app_card.dart';
 
 class WishlistPage extends ConsumerWidget {
   const WishlistPage({super.key});
@@ -149,7 +150,7 @@ class WishlistPage extends ConsumerWidget {
           for (final i in waiting)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Card(
+              child: AppCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(

@@ -23,6 +23,7 @@ import '../../transactions/presentation/providers/transaction_providers.dart';
 import '../domain/report_calculator.dart';
 import 'providers/report_providers.dart';
 import '../../transactions/domain/tags.dart';
+import '../../../core/widgets/app_card.dart';
 
 class ReportsPage extends ConsumerStatefulWidget {
   const ReportsPage({super.key});
@@ -192,7 +193,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Card(
+                  AppCard(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
@@ -339,7 +340,7 @@ class _Stat extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     return Expanded(
-      child: Card(
+      child: AppCard(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -377,7 +378,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return AppCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         child: Column(

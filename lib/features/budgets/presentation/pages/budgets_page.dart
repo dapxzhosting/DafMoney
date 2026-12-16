@@ -17,6 +17,7 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/budget.dart';
 import '../providers/budget_providers.dart';
 import '../widgets/budget_form_sheet.dart';
+import '../../../../core/widgets/app_card.dart';
 
 Color budgetColor(BuildContext context, BudgetStatus s) {
   final fin = context.finance;
@@ -148,7 +149,7 @@ class BudgetsPage extends ConsumerWidget {
                     return ListView(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                       children: [
-                        Card(
+                        AppCard(
                           child: Padding(
                             padding: const EdgeInsets.all(18),
                             child: Row(
@@ -314,7 +315,7 @@ class _BudgetCard extends ConsumerWidget {
     final color = budgetColor(context, progress.status);
     final over = progress.remaining < 0;
 
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,

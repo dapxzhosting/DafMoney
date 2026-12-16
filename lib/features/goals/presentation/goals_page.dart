@@ -13,6 +13,7 @@ import '../../categories/presentation/category_style.dart';
 import '../domain/savings_goal.dart';
 import 'goal_form_sheet.dart';
 import 'goal_providers.dart';
+import '../../../core/widgets/app_card.dart';
 
 class GoalsPage extends ConsumerWidget {
   const GoalsPage({super.key});
@@ -135,7 +136,7 @@ class _GoalCard extends ConsumerWidget {
         !goal.reached &&
         goal.deadline!.isBefore(DateTime.now());
 
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () => showGoalSheet(context, initial: goal),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_card.dart';
 
 class SettingsGroup extends StatelessWidget {
   const SettingsGroup({super.key, this.title, required this.children});
@@ -26,7 +27,7 @@ class SettingsGroup extends StatelessWidget {
                 ),
               ),
             ),
-          Card(
+          AppCard(
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [

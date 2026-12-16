@@ -11,6 +11,7 @@ import '../../domain/category.dart';
 import '../category_style.dart';
 import '../providers/category_providers.dart';
 import '../widgets/category_form_sheet.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class CategoriesPage extends ConsumerStatefulWidget {
   const CategoriesPage({super.key});
@@ -93,7 +94,7 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (_, i) {
                     final c = list[i];
-                    return Card(
+                    return AppCard(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
                         onTap: () => showCategorySheet(

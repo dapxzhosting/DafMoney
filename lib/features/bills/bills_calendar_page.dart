@@ -10,6 +10,7 @@ import '../debts/domain/debt.dart';
 import '../debts/presentation/debt_providers.dart';
 import '../recurring/domain/recurring_entry.dart';
 import '../recurring/presentation/recurring_providers.dart';
+import '../../core/widgets/app_card.dart';
 
 class BillEvent {
   const BillEvent(this.date, this.title, this.amount, this.income, this.debt);
@@ -207,7 +208,7 @@ class _BillsCalendarPageState extends ConsumerState<BillsCalendarPage> {
             ],
           ),
           const SizedBox(height: 16),
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: Column(
@@ -269,7 +270,7 @@ class _BillsCalendarPageState extends ConsumerState<BillsCalendarPage> {
               ),
             ),
           for (final e in shown)
-            Card(
+            AppCard(
               child: ListTile(
                 leading: Icon(
                   e.debt

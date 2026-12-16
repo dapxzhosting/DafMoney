@@ -9,6 +9,7 @@ import '../../../categories/domain/category.dart';
 import '../../../categories/presentation/category_style.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../domain/money_transaction.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class TransactionTile extends StatelessWidget {
   const TransactionTile({
@@ -42,7 +43,7 @@ class TransactionTile extends StatelessWidget {
     final subtitle = walletName != null ? '$walletName · $base' : base;
 
     return PressScale(
-      child: Card(
+      child: AppCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,

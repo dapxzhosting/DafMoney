@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/shared_prefs_provider.dart';
+import '../../../core/widgets/app_card.dart';
 
 abstract class HomeSection {
   static const all = [
@@ -112,7 +113,7 @@ class HomeLayoutPage extends ConsumerWidget {
             Padding(
               key: ValueKey(layout.order[i]),
               padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
+              child: AppCard(
                 child: SwitchListTile(
                   secondary: ReorderableDragStartListener(
                     index: i,

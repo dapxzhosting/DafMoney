@@ -8,6 +8,7 @@ import '../../categories/presentation/providers/category_providers.dart';
 import '../../recurring/presentation/recurring_providers.dart';
 import '../domain/habit_detector.dart';
 import 'smart_providers.dart';
+import '../../../core/widgets/app_card.dart';
 
 class RoutineSuggestionCard extends ConsumerStatefulWidget {
   const RoutineSuggestionCard({super.key});
@@ -51,7 +52,7 @@ class _State extends ConsumerState<RoutineSuggestionCard> {
             s.last.categoryId,
           ).name
         : s.last.note.trim();
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),

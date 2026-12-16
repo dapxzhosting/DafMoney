@@ -23,6 +23,7 @@ import '../../allocation/allocation_page.dart';
 import '../../dashboard/presentation/home_layout.dart';
 import '../../bills/bills_calendar_page.dart';
 import '../../wishlist/wishlist_page.dart';
+import '../../../core/widgets/app_card.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -57,7 +58,7 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
         children: [
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Row(

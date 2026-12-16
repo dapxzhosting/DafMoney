@@ -19,21 +19,33 @@ abstract class AppTheme {
     final isDark = brightness == Brightness.dark;
     final black = isDark && amoled;
 
-    final scheme =
-        ColorScheme.fromSeed(
-          seedColor: seed ?? AppColors.brand,
-          brightness: brightness,
-        ).copyWith(
-          surface: black
-              ? Colors.black
-              : (isDark ? const Color(0xFF0F1412) : const Color(0xFFF8FAF9)),
-          error: isDark ? const Color(0xFFFF7A80) : AppColors.expense,
-        );
+    final seeded = ColorScheme.fromSeed(
+      seedColor: seed ?? AppColors.brand,
+      brightness: brightness,
+    );
+    final bg = black
+        ? Colors.black
+        : Color.alphaBlend(
+            seeded.primary.withValues(alpha: isDark ? 0.07 : 0.08),
+            isDark ? const Color(0xFF0C100E) : const Color(0xFFF6F8F7),
+          );
+    final cardColor = black
+        ? const Color(0xFF0B0B0B)
+        : (isDark
+              ? Color.alphaBlend(
+                  seeded.primary.withValues(alpha: 0.10),
+                  const Color(0xFF151B18),
+                )
+              : Colors.white);
+    final scheme = seeded.copyWith(
+      surface: bg,
+      error: isDark ? const Color(0xFFFF7A80) : AppColors.expense,
+    );
 
     final base = ThemeData(brightness: brightness, colorScheme: scheme);
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme);
+    final textTheme = GoogleFonts.outfitTextTheme(base.textTheme);
 
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(22);
 
     return base.copyWith(
       useMaterial3: true,
@@ -52,40 +64,33 @@ abstract class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: black
-            ? const Color(0xFF0B0B0B)
-            : (isDark ? const Color(0xFF171E1B) : Colors.white),
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: black
-            ? const Color(0xFF0B0B0B)
-            : (isDark ? const Color(0xFF171E1B) : Colors.white),
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.7),
-          ),
-        ),
-        selectedColor: scheme.primaryContainer,
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        backgroundColor: scheme.primary.withValues(alpha: isDark ? 0.14 : 0.09),
+        selectedColor: scheme.primary.withValues(alpha: 0.30),
         labelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           ),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       ),
       dividerTheme: DividerThemeData(
         space: 1,
@@ -93,39 +98,36 @@ abstract class AppTheme {
         color: scheme.outlineVariant.withValues(alpha: 0.5),
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
-        color: black
-            ? const Color(0xFF0B0B0B)
-            : (isDark ? const Color(0xFF171E1B) : Colors.white),
+        elevation: black || isDark ? 0 : 6,
+        shadowColor: scheme.primary.withValues(alpha: 0.18),
+        color: cardColor,
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: isDark ? 0.4 : 0.5),
-          ),
+          borderRadius: BorderRadius.circular(30),
+          side: isDark
+              ? BorderSide(color: scheme.primary.withValues(alpha: 0.16))
+              : BorderSide.none,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: black
-            ? const Color(0xFF0B0B0B)
-            : (isDark ? const Color(0xFF171E1B) : Colors.white),
+        fillColor: scheme.primary.withValues(alpha: isDark ? 0.12 : 0.07),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
+          horizontal: 20,
           vertical: 18,
         ),
         border: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.primary, width: 1.6),
+          borderSide: BorderSide(color: scheme.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: radius,
@@ -133,13 +135,13 @@ abstract class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.error, width: 1.6),
+          borderSide: BorderSide(color: scheme.error, width: 2),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(borderRadius: radius),
+          minimumSize: const Size.fromHeight(58),
+          shape: const StadiumBorder(),
           textStyle: textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -152,13 +154,12 @@ abstract class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 68,
+        height: 74,
         elevation: 0,
-        backgroundColor: black
-            ? Colors.black
-            : (isDark ? const Color(0xFF131A17) : Colors.white),
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: scheme.primary.withValues(alpha: isDark ? 0.30 : 0.18),
+        indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStatePropertyAll(
           textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
         ),

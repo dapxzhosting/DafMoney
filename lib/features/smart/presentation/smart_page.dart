@@ -8,6 +8,7 @@ import '../../../core/widgets/settings_group.dart';
 import '../data/place_reminder_service.dart';
 import 'routine_card.dart';
 import 'smart_providers.dart';
+import '../../../core/widgets/app_card.dart';
 
 class SmartPage extends ConsumerStatefulWidget {
   const SmartPage({super.key});
@@ -140,7 +141,7 @@ class _SmartPageState extends ConsumerState<SmartPage>
           ),
           if (enabled) ...[
             if (!status!.granted)
-              Card(
+              AppCard(
                 color: cs.errorContainer,
                 child: ListTile(
                   leading: const Icon(Icons.warning_amber_rounded),

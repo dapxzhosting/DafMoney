@@ -18,6 +18,7 @@ import '../../wallets/presentation/providers/wallet_providers.dart';
 import '../data/backup_service.dart';
 import '../data/import_service.dart';
 import '../domain/csv_transactions.dart';
+import '../../../core/widgets/app_card.dart';
 
 final importServiceProvider = Provider<ImportService>(
   (ref) => ImportService(ref.watch(firestoreProvider)),
@@ -252,7 +253,7 @@ class _CsvPageState extends ConsumerState<CsvPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
         children: [
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Column(
@@ -300,7 +301,7 @@ class _CsvPageState extends ConsumerState<CsvPage> {
             ),
           ),
           const SizedBox(height: 16),
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Column(
@@ -344,7 +345,7 @@ class _CsvPageState extends ConsumerState<CsvPage> {
             ),
           ),
           const SizedBox(height: 16),
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Column(
@@ -442,7 +443,7 @@ class _PreviewCard extends StatelessWidget {
       ),
     );
 
-    return Card(
+    return AppCard(
       color: cs.primaryContainer.withValues(alpha: 0.4),
       child: Padding(
         padding: const EdgeInsets.all(18),

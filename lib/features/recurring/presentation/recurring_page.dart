@@ -17,6 +17,7 @@ import '../../wallets/presentation/providers/wallet_providers.dart';
 import '../domain/recurring_entry.dart';
 import 'recurring_form_sheet.dart';
 import 'recurring_providers.dart';
+import '../../../core/widgets/app_card.dart';
 
 class RecurringPage extends ConsumerWidget {
   const RecurringPage({super.key});
@@ -181,7 +182,7 @@ class _RecurringCard extends ConsumerWidget {
     final isIncome = entry.type == EntryType.income;
     final title = entry.note.isEmpty ? look.name : entry.note;
 
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onEdit,

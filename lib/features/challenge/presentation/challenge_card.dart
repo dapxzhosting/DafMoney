@@ -9,6 +9,7 @@ import '../../categories/presentation/category_style.dart';
 import '../../categories/presentation/providers/category_providers.dart';
 import 'challenge_providers.dart';
 import 'challenge_widgets.dart';
+import '../../../core/widgets/app_card.dart';
 
 class ChallengeCard extends ConsumerWidget {
   const ChallengeCard({super.key});
@@ -26,7 +27,7 @@ class ChallengeCard extends ConsumerWidget {
     }
 
     if (progress == null) {
-      return Card(
+      return AppCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: open,
@@ -75,7 +76,7 @@ class ChallengeCard extends ConsumerWidget {
     final look = resolveCategory(cats, progress.challenge.categoryId);
     final lit = !progress.spentToday;
 
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: open,

@@ -21,6 +21,7 @@ import '../widgets/wallet_adjust_sheet.dart';
 import '../widgets/wallet_form_sheet.dart';
 import '../../../transfers/presentation/transfer_history.dart';
 import '../../../transfers/presentation/transfer_sheet.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class WalletsPage extends ConsumerWidget {
   const WalletsPage({super.key});
@@ -215,7 +216,7 @@ class _WalletCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final fin = context.finance;
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
@@ -274,7 +275,7 @@ class _UnassignedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return Card(
+    return AppCard(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(

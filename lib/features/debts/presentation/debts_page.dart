@@ -13,6 +13,7 @@ import '../../../core/widgets/motion.dart';
 import '../domain/debt.dart';
 import 'debt_form_sheet.dart';
 import 'debt_providers.dart';
+import '../../../core/widgets/app_card.dart';
 
 class DebtsPage extends ConsumerStatefulWidget {
   const DebtsPage({super.key});
@@ -222,7 +223,7 @@ class _DebtCard extends ConsumerWidget {
     final color = isOwe ? fin.expense : fin.income;
     final overdue = debt.isOverdue(DateTime.now());
 
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () => showDebtSheet(context, initial: debt),
