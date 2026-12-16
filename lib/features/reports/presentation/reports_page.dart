@@ -24,6 +24,7 @@ import '../domain/report_calculator.dart';
 import 'providers/report_providers.dart';
 import '../../transactions/domain/tags.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/hero_header.dart';
 
 class ReportsPage extends ConsumerStatefulWidget {
   const ReportsPage({super.key});
@@ -185,65 +186,25 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  Row(
-                    children: [
-                      _Stat('Pemasukan', summary.income, fin.income),
-                      const SizedBox(width: 10),
-                      _Stat('Pengeluaran', summary.expense, fin.expense),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  AppCard(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Selisih',
-                                  style: tt.labelMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${summary.net >= 0 ? '+' : '-'}${Fmt.rupiah(summary.net.abs())}',
-                                  style: tt.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: summary.net >= 0
-                                        ? fin.income
-                                        : fin.expense,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (summary.income > 0)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  'Rasio tabungan',
-                                  style: tt.labelMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  summary.savingsRate == null
-                                      ? '—'
-                                      : Fmt.percent(summary.savingsRate!),
-                                  style: tt.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
+                  HeroHeader(
+                    label: 'Selisih periode',
+                    valueText:
+                        '${summary.net >= 0 ? '+' : '-'}${Fmt.rupiah(summary.net.abs())}',
+                    caption: summary.savingsRate == null
+                        ? null
+                        : 'Rasio tabungan ${Fmt.percent(summary.savingsRate!)}',
+                    footer: Row(
+                      children: [
+                        HeroStat(
+                          label: 'Pemasukan',
+                          value: Fmt.rupiah(summary.income),
+                        ),
+                        const SizedBox(width: 8),
+                        HeroStat(
+                          label: 'Pengeluaran',
+                          value: Fmt.rupiah(summary.expense),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -323,48 +284,6 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, this.color);
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Expanded(
-      child: AppCard(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  Fmt.rupiah(value),
-                  style: tt.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

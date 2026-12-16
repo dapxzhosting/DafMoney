@@ -14,6 +14,7 @@ import '../domain/debt.dart';
 import 'debt_form_sheet.dart';
 import 'debt_providers.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/hero_header.dart';
 
 class DebtsPage extends ConsumerStatefulWidget {
   const DebtsPage({super.key});
@@ -46,24 +47,18 @@ class _DebtsPageState extends ConsumerState<DebtsPage> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _TotalTile(
-                      label: 'Utang saya',
-                      value: owe,
-                      color: context.finance.expense,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _TotalTile(
-                      label: 'Piutang',
-                      value: lend,
-                      color: context.finance.income,
-                    ),
-                  ),
-                ],
+              HeroHeader(
+                label: 'Posisi bersih',
+                valueText:
+                    '${lend - owe >= 0 ? '+' : '-'}${Fmt.rupiah((lend - owe).abs())}',
+                caption: 'Piutang dikurangi utang yang belum lunas',
+                footer: Row(
+                  children: [
+                    HeroStat(label: 'Utang saya', value: Fmt.rupiah(owe)),
+                    const SizedBox(width: 8),
+                    HeroStat(label: 'Piutang', value: Fmt.rupiah(lend)),
+                  ],
+                ),
               ),
               if (installmentsDue(all) > 0) ...[
                 const SizedBox(height: 12),
@@ -142,51 +137,6 @@ class _DueBanner extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: cs.onSecondaryContainer,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TotalTile extends StatelessWidget {
-  const _TotalTile({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$label belum lunas',
-            style: tt.labelMedium?.copyWith(color: color),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: AnimatedAmount(
-              value: value,
-              style: tt.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: color,
               ),
             ),
           ),

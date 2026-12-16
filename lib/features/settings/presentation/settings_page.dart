@@ -24,6 +24,8 @@ import '../../dashboard/presentation/home_layout.dart';
 import '../../bills/bills_calendar_page.dart';
 import '../../wishlist/wishlist_page.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/hero_header.dart';
+import '../../profile/profile_photo.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -58,71 +60,34 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
         children: [
-          AppCard(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: cs.primaryContainer,
-                    child: Text(
-                      name.characters.first.toUpperCase(),
-                      style: tt.titleLarge?.copyWith(
-                        color: cs.onPrimaryContainer,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user?.email ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.verified_rounded,
-                              size: 14,
-                              color: cs.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Email terverifikasi',
-                              style: tt.labelSmall?.copyWith(color: cs.primary),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton.filledTonal(
-                    onPressed: () => showSettingsSheet(
-                      context,
-                      EditNameSheet(initial: name),
-                    ),
-                    icon: const Icon(Icons.edit_rounded, size: 20),
-                  ),
-                ],
+          HeroHeader(
+            label: 'Akun saya',
+            valueText: name,
+            caption: user?.email ?? '',
+            leading: ProfileAvatar(
+              radius: 32,
+              name: name,
+              badge: true,
+              background: Colors.white.withValues(alpha: 0.22),
+              foreground: Colors.white,
+              onTap: () => showProfilePhotoSheet(context, ref),
+            ),
+            trailing: IconButton.filledTonal(
+              onPressed: () => showSettingsSheet(
+                context,
+                EditNameSheet(initial: name),
               ),
+              icon: const Icon(Icons.edit_rounded, size: 20),
+            ),
+            footer: Row(
+              children: [
+                const Icon(Icons.verified_rounded, size: 16, color: Colors.white),
+                const SizedBox(width: 6),
+                Text(
+                  'Email terverifikasi',
+                  style: tt.labelMedium?.copyWith(color: Colors.white),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),

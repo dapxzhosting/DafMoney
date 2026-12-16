@@ -55,6 +55,7 @@ import '../../../core/widgets/motion.dart';
 import '../../templates/template_strip.dart';
 import 'home_layout.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../profile/profile_photo.dart';
 
 final dashboardRangeProvider = Provider.autoDispose<DateRange>((ref) {
   final m = ref.watch(selectedMonthProvider);
@@ -579,23 +580,7 @@ class _CompactBar extends ConsumerWidget {
                       size: 20,
                     ),
                   ),
-                  InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onAvatarTap,
-                    child: CircleAvatar(
-                      radius: 16,
-                      backgroundColor: cs.primaryContainer,
-                      child: name == null || name!.isEmpty
-                          ? Icon(Icons.person_rounded, size: 16, color: cs.onPrimaryContainer)
-                          : Text(
-                              name!.characters.first.toUpperCase(),
-                              style: tt.labelLarge?.copyWith(
-                                color: cs.onPrimaryContainer,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                    ),
-                  ),
+                  ProfileAvatar(radius: 16, name: name, onTap: onAvatarTap),
                 ],
               ),
             ),
@@ -1004,22 +989,12 @@ class _HeroPanel extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        InkWell(
-                          customBorder: const CircleBorder(),
+                        ProfileAvatar(
+                          radius: 20,
+                          name: name,
+                          background: white.withValues(alpha: 0.22),
+                          foreground: white,
                           onTap: onAvatarTap,
-                          child: CircleAvatar(
-                            radius: 20,
-                            backgroundColor: white.withValues(alpha: 0.22),
-                            child: name == null || name!.isEmpty
-                                ? const Icon(Icons.person_rounded, color: white)
-                                : Text(
-                                    name!.characters.first.toUpperCase(),
-                                    style: tt.titleMedium?.copyWith(
-                                      color: white,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

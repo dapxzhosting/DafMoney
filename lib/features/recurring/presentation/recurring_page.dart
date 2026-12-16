@@ -18,6 +18,7 @@ import '../domain/recurring_entry.dart';
 import 'recurring_form_sheet.dart';
 import 'recurring_providers.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/hero_header.dart';
 
 class RecurringPage extends ConsumerWidget {
   const RecurringPage({super.key});
@@ -83,53 +84,21 @@ class RecurringPage extends ConsumerWidget {
               .where((e) => e.type == EntryType.income)
               .fold<double>(0, (s, e) => s + perMonth(e))
               .round();
-          final fin = context.finance;
-          final cs = Theme.of(context).colorScheme;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
             children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
+              HeroHeader(
+                label: 'Perkiraan keluar per bulan',
+                amount: out,
+                caption: '${active.length} jadwal aktif',
+                footer: Row(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Perkiraan keluar per bulan',
-                            style: TextStyle(color: cs.onPrimaryContainer),
-                          ),
-                          Text(
-                            Fmt.rupiah(out),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 18,
-                              color: fin.expense,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          'Masuk',
-                          style: TextStyle(color: cs.onPrimaryContainer),
-                        ),
-                        Text(
-                          Fmt.rupiah(inc),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: fin.income,
-                          ),
-                        ),
-                      ],
+                    HeroStat(label: 'Masuk per bulan', value: Fmt.rupiah(inc)),
+                    const SizedBox(width: 8),
+                    HeroStat(
+                      label: 'Selisih',
+                      value: Fmt.rupiah((inc - out).abs()),
+                      signed: inc - out >= 0 ? '+' : '-',
                     ),
                   ],
                 ),

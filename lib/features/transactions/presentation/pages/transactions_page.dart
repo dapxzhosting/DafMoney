@@ -29,6 +29,7 @@ import '../transaction_undo.dart';
 import '../widgets/filter_sheet.dart';
 import '../widgets/transaction_tile.dart';
 import '../providers/tag_provider.dart';
+import '../../../../core/widgets/hero_header.dart';
 
 sealed class _Row {}
 
@@ -529,25 +530,17 @@ class _ResultSummary extends StatelessWidget {
       ],
     );
 
-    return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: cs.primaryContainer.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
+    final net = row.income - row.expense;
+    return HeroHeader(
+          margin: const EdgeInsets.only(bottom: 14),
+          label: '${row.count} transaksi',
+          valueText: '${net >= 0 ? '+' : '-'}${Fmt.rupiah(net.abs())}',
+          caption: 'Selisih pemasukan dan pengeluaran',
+          footer: Row(
             children: [
-              Icon(Icons.filter_alt_rounded, size: 18, color: cs.primary),
+              HeroStat(label: 'Pemasukan', value: Fmt.rupiah(row.income)),
               const SizedBox(width: 8),
-              Text(
-                '${row.count} transaksi',
-                style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const Spacer(),
-              if (row.income > 0) amount('+', row.income, fin.income),
-              if (row.income > 0 && row.expense > 0) const SizedBox(width: 10),
-              if (row.expense > 0) amount('-', row.expense, fin.expense),
+              HeroStat(label: 'Pengeluaran', value: Fmt.rupiah(row.expense)),
             ],
           ),
         )
