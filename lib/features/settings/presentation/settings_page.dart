@@ -21,6 +21,8 @@ import 'widgets/sound_section.dart';
 import '../../smart/presentation/smart_page.dart';
 import '../../allocation/allocation_page.dart';
 import '../../dashboard/presentation/home_layout.dart';
+import '../../bills/bills_calendar_page.dart';
+import '../../wishlist/wishlist_page.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -152,6 +154,24 @@ class SettingsPage extends ConsumerWidget {
                 title: 'Transaksi berulang',
                 subtitle: 'Gaji, langganan, cicilan otomatis',
                 onTap: () => context.push(AppRoutes.recurring),
+              ),
+              _Tile(
+                icon: Icons.calendar_month_rounded,
+                title: 'Kalender tagihan',
+                subtitle: 'Jadwal transaksi berulang dan cicilan',
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BillsCalendarPage(),
+                  ),
+                ),
+              ),
+              _Tile(
+                icon: Icons.favorite_rounded,
+                title: 'Wishlist',
+                subtitle: 'Tunda belanja impulsif, hitung uang selamat',
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(builder: (_) => const WishlistPage()),
+                ),
               ),
               _Tile(
                 icon: Icons.pie_chart_rounded,

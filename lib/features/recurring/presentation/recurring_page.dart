@@ -63,18 +63,91 @@ class RecurringPage extends ConsumerWidget {
               onAction: () => showRecurringSheet(context),
             );
           }
-          return ListView.separated(
+          final active = items.where((e) => e.active).toList();
+          double perMonth(RecurringEntry e) {
+            final factor = switch (e.frequency) {
+              Frequency.daily => 30.0,
+              Frequency.weekly => 52 / 12,
+              Frequency.monthly => 1.0,
+              Frequency.yearly => 1 / 12,
+            };
+            return e.amount * factor;
+          }
+
+          final out = active
+              .where((e) => e.type == EntryType.expense)
+              .fold<double>(0, (s, e) => s + perMonth(e))
+              .round();
+          final inc = active
+              .where((e) => e.type == EntryType.income)
+              .fold<double>(0, (s, e) => s + perMonth(e))
+              .round();
+          final fin = context.finance;
+          final cs = Theme.of(context).colorScheme;
+          return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, i) => StaggerIn(
-              index: i,
-              child: _RecurringCard(
-                entry: items[i],
-                onEdit: () => showRecurringSheet(context, initial: items[i]),
-                onDelete: () => _delete(context, ref, items[i]),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Perkiraan keluar per bulan',
+                            style: TextStyle(color: cs.onPrimaryContainer),
+                          ),
+                          Text(
+                            Fmt.rupiah(out),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 18,
+                              color: fin.expense,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'Masuk',
+                          style: TextStyle(color: cs.onPrimaryContainer),
+                        ),
+                        Text(
+                          Fmt.rupiah(inc),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: fin.income,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              for (var i = 0; i < items.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: StaggerIn(
+                    index: i,
+                    child: _RecurringCard(
+                      entry: items[i],
+                      onEdit: () =>
+                          showRecurringSheet(context, initial: items[i]),
+                      onDelete: () => _delete(context, ref, items[i]),
+                    ),
+                  ),
+                ),
+            ],
           );
         },
       ),

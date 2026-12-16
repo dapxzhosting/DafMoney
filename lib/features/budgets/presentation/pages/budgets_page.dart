@@ -131,6 +131,19 @@ class BudgetsPage extends ConsumerWidget {
                               ? BudgetStatus.warning
                               : BudgetStatus.safe);
                     final overallColor = budgetColor(context, overallStatus);
+                    final now = DateTime.now();
+                    final isCurrent =
+                        month.year == now.year && month.month == now.month;
+                    final daysLeft = isCurrent
+                        ? DateTime(month.year, month.month + 1, 0).day -
+                              now.day +
+                              1
+                        : 0;
+                    final perDay = isCurrent && totalBudget > totalSpent
+                        ? (totalBudget - totalSpent) ~/ daysLeft
+                        : null;
+                    final sorted = [...list]
+                      ..sort((a, c) => c.ratio.compareTo(a.ratio));
 
                     return ListView(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
@@ -138,32 +151,52 @@ class BudgetsPage extends ConsumerWidget {
                         Card(
                           child: Padding(
                             padding: const EdgeInsets.all(18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
                               children: [
-                                Text(
-                                  'Total terpakai',
-                                  style: tt.labelLarge?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${Fmt.rupiah(totalSpent)} / ${Fmt.rupiah(totalBudget)}',
-                                  style: tt.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                _Bar(value: overall, color: overallColor),
-                                const SizedBox(height: 8),
-                                Text(
-                                  totalBudget - totalSpent >= 0
-                                      ? 'Sisa ${Fmt.rupiah(totalBudget - totalSpent)}'
-                                      : 'Melebihi ${Fmt.rupiah(totalSpent - totalBudget)}',
-                                  style: tt.bodySmall?.copyWith(
-                                    color: overallColor,
-                                    fontWeight: FontWeight.w700,
+                                _Ring(value: overall, color: overallColor),
+                                const SizedBox(width: 18),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Total terpakai',
+                                        style: tt.labelLarge?.copyWith(
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        Fmt.rupiah(totalSpent),
+                                        style: tt.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      Text(
+                                        'dari ${Fmt.rupiah(totalBudget)}',
+                                        style: tt.bodySmall?.copyWith(
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        totalBudget - totalSpent >= 0
+                                            ? 'Sisa ${Fmt.rupiah(totalBudget - totalSpent)}'
+                                            : 'Melebihi ${Fmt.rupiah(totalSpent - totalBudget)}',
+                                        style: tt.bodySmall?.copyWith(
+                                          color: overallColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      if (perDay != null)
+                                        Text(
+                                          'Rata-rata ${Fmt.rupiah(perDay)} per hari untuk $daysLeft hari lagi',
+                                          style: tt.bodySmall?.copyWith(
+                                            color: cs.onSurfaceVariant,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -171,7 +204,7 @@ class BudgetsPage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        for (final p in list)
+                        for (final p in sorted)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: _BudgetCard(
@@ -192,6 +225,48 @@ class BudgetsPage extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring({required this.value, required this.color});
+
+  final double value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 84,
+      height: 84,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: value.clamp(0.0, 1.0).toDouble()),
+        duration: const Duration(milliseconds: 800),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, __) => Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: v,
+              strokeWidth: 9,
+              strokeCap: StrokeCap.round,
+              color: color,
+              backgroundColor: cs.outlineVariant.withValues(alpha: 0.4),
+            ),
+            Center(
+              child: Text(
+                Fmt.percent(value),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

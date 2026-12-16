@@ -90,7 +90,16 @@ class WalletsPage extends ConsumerWidget {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
                 children: [
-                  _TotalCard(total: totalBalance),
+                  _TotalCard(
+                    total: totalBalance,
+                    parts: [
+                      for (final w in list)
+                        (
+                          w.color,
+                          w.initialBalance + (totals[w.id]?.total ?? 0),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   for (final w in list) ...[
                     _WalletCard(
@@ -123,14 +132,19 @@ class WalletsPage extends ConsumerWidget {
 }
 
 class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.total});
+  const _TotalCard({required this.total, required this.parts});
 
   final int total;
+  final List<(Color, int)> parts;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final positive = [
+      for (final p in parts)
+        if (p.$2 > 0) p,
+    ];
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -152,6 +166,29 @@ class _TotalCard extends StatelessWidget {
               color: cs.onPrimaryContainer,
             ),
           ),
+          if (positive.length > 1) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                height: 10,
+                child: Row(
+                  children: [
+                    for (final p in positive)
+                      Expanded(
+                        flex: p.$2,
+                        child: ColoredBox(color: p.$1),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Sebaran saldo per dompet',
+              style: tt.bodySmall?.copyWith(color: cs.onPrimaryContainer),
+            ),
+          ],
         ],
       ),
     );

@@ -345,7 +345,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       );
                     }
 
-                    final rows = _buildRows(list, summary: filtering);
+                    final rows = _buildRows(list, summary: true);
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
                       itemCount: rows.length,
