@@ -12,59 +12,21 @@ import '../../features/transactions/data/transaction_repository.dart'
 class AppLockEnabled extends Notifier<bool> {
   bool changedByRemote = false;
 
+  String _key(String? uid) =>
+      uid != null ? '${AppConstants.appLockKey}_$uid' : AppConstants.appLockKey;
+
   @override
   bool build() {
     final uid = ref.watch(uidProvider);
-    final prefs = ref.read(sharedPrefsProvider);
-    final key = uid != null
-        ? '${AppConstants.appLockKey}_$uid'
-        : AppConstants.appLockKey;
-    var localVal = prefs.getBool(key) ?? false;
-
-    if (uid != null) {
-      ref.listen<AsyncValue<DocumentSnapshot<Map<String, dynamic>>>>(
-        userDocStreamProvider(uid),
-        (previous, next) {
-          final data = next.value?.data();
-          if (data != null && data.containsKey('appLockEnabled')) {
-            final remoteVal = data['appLockEnabled'] as bool?;
-            if (remoteVal != null && remoteVal != state) {
-              changedByRemote = true;
-              state = remoteVal;
-              ref.read(sharedPrefsProvider).setBool(key, remoteVal);
-            }
-          }
-        },
-      );
-
-      final remote = loadedUserData(ref, uid)?['appLockEnabled'];
-      if (remote is bool && remote != localVal) {
-        localVal = remote;
-        changedByRemote = true;
-        prefs.setBool(key, remote);
-      }
-    }
-
-    return localVal;
+    return ref.read(sharedPrefsProvider).getBool(_key(uid)) ?? false;
   }
 
   Future<void> set(bool value, {bool syncRemote = true}) async {
     changedByRemote = false;
     state = value;
-    final uid = ref.read(uidProvider);
-    final prefs = ref.read(sharedPrefsProvider);
-    final key = uid != null
-        ? '${AppConstants.appLockKey}_$uid'
-        : AppConstants.appLockKey;
-    await prefs.setBool(key, value);
-
-    if (uid != null && syncRemote) {
-      await writeSafe(
-        () => ref.read(firestoreProvider).collection('users').doc(uid).set({
-          'appLockEnabled': value,
-        }, SetOptions(merge: true)),
-      );
-    }
+    await ref
+        .read(sharedPrefsProvider)
+        .setBool(_key(ref.read(uidProvider)), value);
   }
 }
 

@@ -23,6 +23,7 @@ import 'features/categories/presentation/providers/category_providers.dart';
 import 'features/smart/data/place_reminder_service.dart';
 import 'features/smart/presentation/smart_providers.dart';
 import 'features/transactions/presentation/providers/history_provider.dart';
+import 'core/providers/settings_sync.dart';
 
 class DafMoneyApp extends ConsumerStatefulWidget {
   const DafMoneyApp({super.key});
@@ -50,6 +51,14 @@ class _DafMoneyAppState extends ConsumerState<DafMoneyApp>
     ref.listenManual(uidProvider, (prev, next) {
       if (prev != null && prev != next) PlaceReminderService.clear();
     });
+    ref.listenManual(uidProvider, (prev, next) {
+      final sync = ref.read(settingsSyncProvider);
+      if (next == null) {
+        sync.stop();
+      } else if (prev != next) {
+        sync.start(next);
+      }
+    }, fireImmediately: true);
     ref.listenManual(recentHistoryProvider, (prev, next) {
       ref.read(missedProvider.notifier).sync();
     });
@@ -82,6 +91,7 @@ class _DafMoneyAppState extends ConsumerState<DafMoneyApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
+      ref.read(settingsSyncProvider).push();
       final n = DateTime.now();
       _monthAtPause = DateTime(n.year, n.month);
     }
