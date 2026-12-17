@@ -65,12 +65,14 @@ class SettingsPage extends ConsumerWidget {
             valueText: name,
             caption: user?.email ?? '',
             leading: ProfileAvatar(
-              radius: 32,
+              radius: 52,
               name: name,
               badge: true,
+              heroTag: 'profile_photo_hero',
               background: Colors.white.withValues(alpha: 0.22),
               foreground: Colors.white,
-              onTap: () => showProfilePhotoSheet(context, ref),
+              onTap: () => openProfilePhoto(context, ref),
+              onBadgeTap: () => showProfilePhotoSheet(context, ref),
             ),
             trailing: IconButton.filledTonal(
               onPressed: () => showSettingsSheet(

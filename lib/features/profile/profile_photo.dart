@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/error/app_exception.dart';
 import '../../core/providers/session_providers.dart';
 import '../transactions/data/receipt_repository.dart';
+import 'photo_cropper.dart';
+import 'photo_viewer.dart';
 import '../transactions/presentation/providers/transaction_providers.dart';
 
 const _photoId = 'profile_photo';
@@ -23,19 +25,25 @@ class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
     }
   }
 
-  Future<String?> pick(ImageSource source) async {
-    final uid = ref.read(uidProvider);
-    if (uid == null) return 'Sesi berakhir. Masuk lagi.';
+  Future<Uint8List?> choose(ImageSource source) async {
     try {
       final file = await ImagePicker().pickImage(
         source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 80,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 90,
         preferredCameraDevice: CameraDevice.front,
       );
-      if (file == null) return null;
-      final bytes = await file.readAsBytes();
+      return file == null ? null : await file.readAsBytes();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> save(Uint8List bytes) async {
+    final uid = ref.read(uidProvider);
+    if (uid == null) return 'Sesi berakhir. Masuk lagi.';
+    try {
       ReceiptRepository.ensureSize(bytes);
       await ref.read(receiptRepositoryProvider).save(uid, _photoId, bytes);
       state = AsyncData(bytes);
@@ -43,7 +51,7 @@ class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
     } on AppException catch (e) {
       return e.message;
     } catch (_) {
-      return 'Gagal memuat foto. Periksa izin kamera atau galeri.';
+      return 'Gagal menyimpan foto. Periksa koneksi internet.';
     }
   }
 
@@ -75,6 +83,8 @@ class ProfileAvatar extends ConsumerWidget {
     this.background,
     this.foreground,
     this.onTap,
+    this.onBadgeTap,
+    this.heroTag,
     this.badge = false,
   });
 
@@ -83,6 +93,8 @@ class ProfileAvatar extends ConsumerWidget {
   final Color? background;
   final Color? foreground;
   final VoidCallback? onTap;
+  final VoidCallback? onBadgeTap;
+  final String? heroTag;
   final bool badge;
 
   @override
@@ -112,16 +124,19 @@ class ProfileAvatar extends ConsumerWidget {
             ),
     );
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          avatar,
-          if (badge)
-            Positioned(
-              right: -2,
-              bottom: -2,
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        GestureDetector(
+          onTap: onTap,
+          child: heroTag == null ? avatar : Hero(tag: heroTag!, child: avatar),
+        ),
+        if (badge)
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: GestureDetector(
+              onTap: onBadgeTap ?? onTap,
               child: Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
@@ -136,14 +151,14 @@ class ProfileAvatar extends ConsumerWidget {
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
 Future<void> showProfilePhotoSheet(BuildContext context, WidgetRef ref) async {
-  final hasPhoto = ref.read(profilePhotoProvider).valueOrNull != null;
+  final current = ref.read(profilePhotoProvider).valueOrNull;
   final action = await showModalBottomSheet<int>(
     context: context,
     useRootNavigator: true,
@@ -162,7 +177,12 @@ Future<void> showProfilePhotoSheet(BuildContext context, WidgetRef ref) async {
             title: const Text('Pilih dari galeri'),
             onTap: () => Navigator.pop(context, 1),
           ),
-          if (hasPhoto)
+          if (current != null) ...[
+            ListTile(
+              leading: const Icon(Icons.crop_rounded),
+              title: const Text('Potong ulang foto ini'),
+              onTap: () => Navigator.pop(context, 3),
+            ),
             ListTile(
               leading: Icon(
                 Icons.delete_outline_rounded,
@@ -171,6 +191,7 @@ Future<void> showProfilePhotoSheet(BuildContext context, WidgetRef ref) async {
               title: const Text('Hapus foto'),
               onTap: () => Navigator.pop(context, 2),
             ),
+          ],
           const SizedBox(height: 8),
         ],
       ),
@@ -178,12 +199,35 @@ Future<void> showProfilePhotoSheet(BuildContext context, WidgetRef ref) async {
   );
   if (action == null || !context.mounted) return;
   final notifier = ref.read(profilePhotoProvider.notifier);
-  final error = switch (action) {
-    0 => await notifier.pick(ImageSource.camera),
-    1 => await notifier.pick(ImageSource.gallery),
-    _ => await notifier.remove(),
-  };
+  String? error;
+  if (action == 2) {
+    error = await notifier.remove();
+  } else {
+    final raw = action == 3
+        ? current
+        : await notifier.choose(
+            action == 0 ? ImageSource.camera : ImageSource.gallery,
+          );
+    if (raw == null || !context.mounted) return;
+    final cropped = await showPhotoCropper(context, raw);
+    if (cropped == null) return;
+    error = await notifier.save(cropped);
+  }
   if (error != null && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
   }
+}
+
+Future<void> openProfilePhoto(BuildContext context, WidgetRef ref) async {
+  final photo = ref.read(profilePhotoProvider).valueOrNull;
+  if (photo == null) {
+    await showProfilePhotoSheet(context, ref);
+    return;
+  }
+  await showProfilePhotoViewer(
+    context,
+    photo: photo,
+    heroTag: 'profile_photo_hero',
+    onChange: () => showProfilePhotoSheet(context, ref),
+  );
 }
