@@ -137,7 +137,10 @@ class InsightImageCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(flex: 2),
-                  Container(height: 1, color: Colors.white.withValues(alpha: 0.25)),
+                  Container(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.25),
+                  ),
                   const SizedBox(height: 14),
                   Row(
                     children: [
@@ -147,10 +150,7 @@ class InsightImageCard extends StatelessWidget {
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'DafMoney',
-                        style: _t(13, weight: FontWeight.w800),
-                      ),
+                      Text('DafMoney', style: _t(13, weight: FontWeight.w800)),
                       const Spacer(),
                       Text(
                         Fmt.dateShort(generatedAt),

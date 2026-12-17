@@ -58,8 +58,7 @@ class GoalRepository {
         'color': colorValue,
         'target': target,
         'saved': saved,
-        if (deadline != null)
-          'deadline': civilTimestamp(deadline),
+        if (deadline != null) 'deadline': civilTimestamp(deadline),
         'createdAt': FieldValue.serverTimestamp(),
       }),
     );
@@ -90,15 +89,19 @@ class GoalRepository {
   Future<void> adjustSaved(String uid, String id, int delta) async {
     final ref = _col(uid).doc(id);
     try {
-      await _db.runTransaction((tx) async {
-        final snap = await tx.get(ref);
-        final cur = (snap.data()?['saved'] as num?)?.toInt() ?? 0;
-        final next = cur + delta;
-        if (next < 0) {
-          throw const AppException('Dana yang ditarik melebihi isi tabungan.');
-        }
-        tx.update(ref, {'saved': next});
-      }).timeout(const Duration(seconds: 8));
+      await _db
+          .runTransaction((tx) async {
+            final snap = await tx.get(ref);
+            final cur = (snap.data()?['saved'] as num?)?.toInt() ?? 0;
+            final next = cur + delta;
+            if (next < 0) {
+              throw const AppException(
+                'Dana yang ditarik melebihi isi tabungan.',
+              );
+            }
+            tx.update(ref, {'saved': next});
+          })
+          .timeout(const Duration(seconds: 8));
     } on TimeoutException {
       throw const AppException(
         'Butuh koneksi internet untuk mengubah dana tabungan.',

@@ -65,9 +65,7 @@ class _WalletAdjustSheetState extends ConsumerState<WalletAdjustSheet> {
     final diff = _diff!;
     final w = widget.wallet;
     setState(() => _saving = true);
-    final err = await ref
-        .read(walletActionsProvider)
-        .adjustBalance(w.id, diff);
+    final err = await ref.read(walletActionsProvider).adjustBalance(w.id, diff);
     if (!mounted) return;
     setState(() => _saving = false);
     context.closeSheetWithResult(err);

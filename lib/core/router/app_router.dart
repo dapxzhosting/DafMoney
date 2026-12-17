@@ -32,9 +32,9 @@ import 'app_routes.dart';
 
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(this._ref) {
-    _ref.listen(authStateProvider, (_, __) => notifyListeners());
-    _ref.listen(authTickProvider, (_, __) => notifyListeners());
-    _ref.listen(onboardingDoneProvider, (_, __) => notifyListeners());
+    _ref.listen(authStateProvider, (_, _) => notifyListeners());
+    _ref.listen(authTickProvider, (_, _) => notifyListeners());
+    _ref.listen(onboardingDoneProvider, (_, _) => notifyListeners());
   }
 
   final Ref _ref;
@@ -80,23 +80,23 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: refresh.redirect,
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashPage()),
-      GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginPage()),
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashPage()),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginPage()),
       GoRoute(
         path: AppRoutes.register,
-        builder: (_, __) => const RegisterPage(),
+        builder: (_, _) => const RegisterPage(),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
-        builder: (_, __) => const ForgotPasswordPage(),
+        builder: (_, _) => const ForgotPasswordPage(),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (_, __) => const OnboardingPage(),
+        builder: (_, _) => const OnboardingPage(),
       ),
       GoRoute(
         path: AppRoutes.verifyEmail,
-        builder: (_, __) => const VerifyEmailPage(),
+        builder: (_, _) => const VerifyEmailPage(),
       ),
       GoRoute(
         path: AppRoutes.transactionForm,
@@ -142,7 +142,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, s) => smoothPage(s, const SettingsPage()),
       ),
       StatefulShellRoute(
-        builder: (_, __, shell) => MainShell(shell: shell),
+        builder: (_, _, shell) => MainShell(shell: shell),
         navigatorContainerBuilder: (context, shell, children) =>
             FadeThroughBranches(
               currentIndex: shell.currentIndex,
@@ -153,7 +153,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.dashboard,
-                builder: (_, __) => const DashboardPage(),
+                builder: (_, _) => const DashboardPage(),
               ),
             ],
           ),
@@ -161,7 +161,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.transactions,
-                builder: (_, __) => const TransactionsPage(),
+                builder: (_, _) => const TransactionsPage(),
               ),
             ],
           ),
@@ -169,7 +169,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.wallets,
-                builder: (_, __) => const WalletsPage(),
+                builder: (_, _) => const WalletsPage(),
               ),
             ],
           ),
@@ -177,7 +177,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.budgets,
-                builder: (_, __) => const BudgetsPage(),
+                builder: (_, _) => const BudgetsPage(),
               ),
             ],
           ),
@@ -185,7 +185,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.reports,
-                builder: (_, __) => const ReportsPage(),
+                builder: (_, _) => const ReportsPage(),
               ),
             ],
           ),

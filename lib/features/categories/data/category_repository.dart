@@ -62,11 +62,10 @@ class CategoryRepository {
     required int colorValue,
   }) {
     return writeSafe(
-      () => _col(uid).doc(id).update({
-        'name': name,
-        'icon': iconKey,
-        'color': colorValue,
-      }),
+      () =>
+          _col(uid)
+              .doc(id)
+              .update({'name': name, 'icon': iconKey, 'color': colorValue}),
     );
   }
 

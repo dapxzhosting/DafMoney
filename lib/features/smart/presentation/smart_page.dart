@@ -145,9 +145,12 @@ class _SmartPageState extends ConsumerState<SmartPage>
                 color: cs.errorContainer,
                 child: ListTile(
                   leading: const Icon(Icons.warning_amber_rounded),
-                  title: const Text('Izin belum lengkap, pengingat belum aktif'),
+                  title: const Text(
+                    'Izin belum lengkap, pengingat belum aktif',
+                  ),
                   subtitle: Text(switch (status.permission) {
-                    'background' => 'Pilih "Izinkan sepanjang waktu" untuk lokasi.',
+                    'background' =>
+                      'Pilih "Izinkan sepanjang waktu" untuk lokasi.',
                     'notification' => 'Izinkan notifikasi.',
                     _ => 'Izinkan lokasi akurat.',
                   }),
@@ -178,7 +181,9 @@ class _SmartPageState extends ConsumerState<SmartPage>
             title: 'Kebiasaan',
             children: [
               SwitchListTile(
-                secondary: const SettingsIcon(Icons.notification_important_rounded),
+                secondary: const SettingsIcon(
+                  Icons.notification_important_rounded,
+                ),
                 title: const Text(
                   'Pengingat "ada yang lupa"',
                   style: TextStyle(fontWeight: FontWeight.w600),
@@ -197,7 +202,9 @@ class _SmartPageState extends ConsumerState<SmartPage>
                     'Jam pengingat',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  trailing: Text('${missed.hour.toString().padLeft(2, '0')}.00'),
+                  trailing: Text(
+                    '${missed.hour.toString().padLeft(2, '0')}.00',
+                  ),
                   onTap: () async {
                     final picked = await showTimePicker(
                       context: context,

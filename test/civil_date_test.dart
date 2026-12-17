@@ -9,12 +9,15 @@ void main() {
       expect(civilDateOf(DateTime.utc(2026, 1, 1)), DateTime(2026, 1, 1));
     });
 
-    test('data lama WIB (tengah malam UTC+7) terbaca pada tanggal yang benar', () {
-      expect(
-        civilDateOf(DateTime.utc(2026, 11, 30, 17)),
-        DateTime(2026, 12, 1),
-      );
-    });
+    test(
+      'data lama WIB (tengah malam UTC+7) terbaca pada tanggal yang benar',
+      () {
+        expect(
+          civilDateOf(DateTime.utc(2026, 11, 30, 17)),
+          DateTime(2026, 12, 1),
+        );
+      },
+    );
 
     test('data lama WITA dan WIT terbaca pada tanggal yang benar', () {
       expect(
@@ -32,10 +35,7 @@ void main() {
     });
 
     test('batas tahun dan bulan', () {
-      expect(
-        civilDateOf(DateTime.utc(2026, 12, 31, 17)),
-        DateTime(2027, 1, 1),
-      );
+      expect(civilDateOf(DateTime.utc(2026, 12, 31, 17)), DateTime(2027, 1, 1));
       expect(civilDateOf(DateTime.utc(2028, 2, 28, 17)), DateTime(2028, 2, 29));
     });
   });

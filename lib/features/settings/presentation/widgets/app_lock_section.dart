@@ -65,7 +65,9 @@ class AppLockSection extends ConsumerWidget {
             'Buka dengan sidik jari',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: const Text('Sidik jari atau wajah. Tanpa PIN aplikasi, kunci layar HP jadi cadangan.'),
+          subtitle: const Text(
+            'Sidik jari atau wajah. Tanpa PIN aplikasi, kunci layar HP jadi cadangan.',
+          ),
           value: enabled,
           onChanged: (v) => _toggle(context, ref, v),
         ),

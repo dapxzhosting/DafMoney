@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'settings_sheets.dart' show showSettingsSheet;
 
 import '../../../../core/providers/app_pin_provider.dart';
@@ -146,15 +147,15 @@ class _SetPinSheetState extends ConsumerState<SetPinSheet> {
           'kalau lupa, keluar dari akun lalu masuk lagi.',
       children: [
         if (hasPin) ...[
-          _pinField(_current, 'PIN lama', error: _currentError, autofocus: true),
+          _pinField(
+            _current,
+            'PIN lama',
+            error: _currentError,
+            autofocus: true,
+          ),
           const SizedBox(height: 12),
         ],
-        _pinField(
-          _next,
-          'PIN baru',
-          error: _nextError,
-          autofocus: !hasPin,
-        ),
+        _pinField(_next, 'PIN baru', error: _nextError, autofocus: !hasPin),
         const SizedBox(height: 12),
         _pinField(
           _confirm,

@@ -292,8 +292,7 @@ class QuickEntrySaver {
         return QuickSaveResult(
           ok: true,
           title: 'Disimpan di HP',
-          body:
-              '$note · $sign${_rupiah(amount)} — akan dikirim saat online.',
+          body: '$note · $sign${_rupiah(amount)} — akan dikirim saat online.',
         );
       }
       return QuickSaveResult(

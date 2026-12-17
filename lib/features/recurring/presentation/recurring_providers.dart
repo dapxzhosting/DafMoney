@@ -72,12 +72,15 @@ class RecurringActions {
         if (!r.active) continue;
         final when = reminderTime(r.nextDate, now);
         if (when == null) continue;
-        final label = r.note.trim().isEmpty ? 'Transaksi berulang' : r.note.trim();
+        final label = r.note.trim().isEmpty
+            ? 'Transaksi berulang'
+            : r.note.trim();
         final verb = r.type == EntryType.income ? 'pemasukan' : 'pengeluaran';
         await NotificationService.scheduleOnce(
           id: nid,
           title: 'Besok: $label',
-          body: '${Fmt.rupiah(r.amount)} dijadwalkan dicatat sebagai $verb. '
+          body:
+              '${Fmt.rupiah(r.amount)} dijadwalkan dicatat sebagai $verb. '
               'Buka DafMoney agar tercatat.',
           when: when,
         );

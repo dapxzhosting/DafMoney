@@ -14,7 +14,6 @@ final _amountRe = RegExp(
 
 const _minPlainAmount = 1000;
 
-/// Batas nominal yang diterima Firestore rules (100 miliar).
 const maxQuickAmount = 100000000000;
 
 int? _value(String number, String? suffix) {

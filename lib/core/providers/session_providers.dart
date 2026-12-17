@@ -24,4 +24,3 @@ class SelectedMonth extends Notifier<DateTime> {
 final selectedMonthProvider = NotifierProvider<SelectedMonth, DateTime>(
   SelectedMonth.new,
 );
-

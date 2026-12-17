@@ -41,7 +41,7 @@ class AnimatedAmount extends ConsumerWidget {
               tween: Tween<double>(begin: 0, end: value.toDouble()),
               duration: duration,
               curve: Curves.easeOutCubic,
-              builder: (_, v, __) => Text(Fmt.rupiah(v.round()), style: style),
+              builder: (_, v, _) => Text(Fmt.rupiah(v.round()), style: style),
             ),
     );
   }

@@ -142,7 +142,7 @@ class _ActiveChallenge extends ConsumerWidget {
                               ),
                               duration: const Duration(milliseconds: 900),
                               curve: Curves.easeOutCubic,
-                              builder: (_, v, __) => Text(
+                              builder: (_, v, _) => Text(
                                 '${v.round()}',
                                 style: tt.displayMedium?.copyWith(
                                   color: Colors.white,

@@ -127,7 +127,13 @@ class BackupService {
     final root = _parse(bytes);
     final data = root['data'] as Map;
     final user = _db.collection('users').doc(uid);
-    final pending = <({DocumentReference<Map<String, dynamic>> ref, Map<String, dynamic> fields})>[];
+    final pending =
+        <
+          ({
+            DocumentReference<Map<String, dynamic>> ref,
+            Map<String, dynamic> fields,
+          })
+        >[];
     var skipped = 0;
     var invalid = 0;
 
@@ -323,10 +329,12 @@ class BackupService {
     final amount = _money(f['amount']);
     final categoryId = _ref(f['categoryId']);
     final note = _text(f['note'] ?? '', 200, allowEmpty: true);
-    final frequency = _oneOf(
-      f['frequency'],
-      const ['daily', 'weekly', 'monthly', 'yearly'],
-    );
+    final frequency = _oneOf(f['frequency'], const [
+      'daily',
+      'weekly',
+      'monthly',
+      'yearly',
+    ]);
     final startDate = _ts(f['startDate']);
     final nextDate = _ts(f['nextDate']);
     final anchor = _int(f['anchorDay']);

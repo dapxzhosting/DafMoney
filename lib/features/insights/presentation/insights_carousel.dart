@@ -139,8 +139,7 @@ class _InsightsCarouselState extends State<InsightsCarousel> {
                             : _hasYear && i == _count - 1
                             ? _StoryCard(
                                 title: widget.yearTitle!,
-                                subtitle:
-                                    'Lihat perjalanan keuanganmu setahun penuh.',
+                                subtitle: 'Lihat perjalanan keuanganmu setahun penuh.',
                                 colors: const [
                                   Color(0xFF0891B2),
                                   Color(0xFF1E1B4B),

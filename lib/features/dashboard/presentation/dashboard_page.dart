@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../transfers/presentation/transfer_sheet.dart';
 import '../../smart/presentation/routine_card.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -704,7 +703,7 @@ class _WalletStrip extends ConsumerWidget {
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             itemCount: wallets.isEmpty ? 1 : wallets.length,
-            separatorBuilder: (_, __) => const SizedBox(width: Gap.sm),
+            separatorBuilder: (_, _) => const SizedBox(width: Gap.sm),
             itemBuilder: (_, i) =>
                 i < wallets.length ? walletCard(wallets[i]) : addCard(),
           ),
@@ -896,7 +895,7 @@ class _BudgetRow extends ConsumerWidget {
               ),
               duration: const Duration(milliseconds: 900),
               curve: Curves.easeOutCubic,
-              builder: (_, v, __) => LinearProgressIndicator(
+              builder: (_, v, _) => LinearProgressIndicator(
                 value: v,
                 minHeight: 8,
                 color: color,

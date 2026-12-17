@@ -23,7 +23,6 @@ import '../../allocation/allocation_page.dart';
 import '../../dashboard/presentation/home_layout.dart';
 import '../../bills/bills_calendar_page.dart';
 import '../../wishlist/wishlist_page.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/hero_header.dart';
 import '../../profile/profile_photo.dart';
 
@@ -409,13 +408,13 @@ class _AppearanceCard extends ConsumerWidget {
                           selected: accent == null,
                           onTap: () =>
                               ref.read(accentProvider.notifier).set(null),
+                          color: cs.surfaceContainerHighest,
+                          tooltip: 'Otomatis',
                           child: Icon(
                             Icons.auto_awesome_rounded,
                             size: 20,
                             color: cs.onSurfaceVariant,
                           ),
-                          color: cs.surfaceContainerHighest,
-                          tooltip: 'Otomatis',
                         ),
                         for (final c in AccentOptions.colors)
                           _AccentDot(

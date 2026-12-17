@@ -14,12 +14,12 @@ Future<void> showProfilePhotoViewer(
       barrierColor: Colors.black,
       transitionDuration: const Duration(milliseconds: 320),
       reverseTransitionDuration: const Duration(milliseconds: 260),
-      pageBuilder: (_, __, ___) => _Viewer(
+      pageBuilder: (_, _, _) => _Viewer(
         photo: photo,
         heroTag: heroTag,
         onChange: onChange,
       ),
-      transitionsBuilder: (_, animation, __, child) =>
+      transitionsBuilder: (_, animation, _, child) =>
           FadeTransition(opacity: animation, child: child),
     ),
   );

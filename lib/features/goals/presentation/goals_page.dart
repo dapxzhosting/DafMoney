@@ -154,7 +154,7 @@ class _GoalCard extends ConsumerWidget {
                       tween: Tween(begin: 0, end: goal.progress),
                       duration: Motion.slow,
                       curve: Motion.enter,
-                      builder: (_, v, __) => Stack(
+                      builder: (_, v, _) => Stack(
                         alignment: Alignment.center,
                         children: [
                           SizedBox(

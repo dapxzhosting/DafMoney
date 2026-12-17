@@ -116,8 +116,7 @@ List<DayTotal> byDay(List<MoneyTransaction> txns, DateRange range) {
 }
 
 String buildCsv(List<MoneyTransaction> txns, Map<String, Category> cats) {
-  String esc(String s) =>
-      '"${CsvCodec.sanitizeCell(s).replaceAll('"', '""')}"';
+  String esc(String s) => '"${CsvCodec.sanitizeCell(s).replaceAll('"', '""')}"';
   final df = DateFormat('yyyy-MM-dd');
   final sorted = [...txns]..sort((a, b) => a.date.compareTo(b.date));
   final sb = StringBuffer('Tanggal,Jenis,Kategori,Jumlah,Catatan\n');

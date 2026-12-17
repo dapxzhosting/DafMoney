@@ -80,7 +80,8 @@ class WishlistPage extends ConsumerWidget {
       final ok = await confirmDialog(
         context,
         title: 'Masa tunggu belum selesai',
-        message: 'Masih ${i.daysLeft(DateTime.now())} hari lagi. Tetap tandai sudah dibeli?',
+        message:
+            'Masih ${i.daysLeft(DateTime.now())} hari lagi. Tetap tandai sudah dibeli?',
         confirmLabel: 'Tetap beli',
       );
       if (!ok) return;
@@ -93,9 +94,18 @@ class WishlistPage extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final items = ref.watch(wishlistProvider);
-    final waiting = [for (final i in items) if (i.status == WishStatus.waiting) i];
-    final cancelled = [for (final i in items) if (i.status == WishStatus.cancelled) i];
-    final history = [for (final i in items) if (i.status != WishStatus.waiting) i];
+    final waiting = [
+      for (final i in items)
+        if (i.status == WishStatus.waiting) i,
+    ];
+    final cancelled = [
+      for (final i in items)
+        if (i.status == WishStatus.cancelled) i,
+    ];
+    final history = [
+      for (final i in items)
+        if (i.status != WishStatus.waiting) i,
+    ];
     final saved = cancelled.fold(0, (s, i) => s + i.price);
     final now = DateTime.now();
 

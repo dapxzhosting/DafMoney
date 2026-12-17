@@ -94,7 +94,7 @@ class ProgressRing extends StatelessWidget {
       tween: Tween(begin: 0, end: progress),
       duration: const Duration(milliseconds: 1200),
       curve: Curves.easeOutCubic,
-      builder: (_, v, __) => SizedBox(
+      builder: (_, v, _) => SizedBox(
         width: size,
         height: size,
         child: CustomPaint(
@@ -214,7 +214,7 @@ class _ConfettiBurstState extends State<ConfettiBurst>
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _c,
-        builder: (_, __) => CustomPaint(
+        builder: (_, _) => CustomPaint(
           painter: _ConfettiPainter(_particles, _c.value),
           size: Size.infinite,
         ),

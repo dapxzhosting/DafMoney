@@ -398,7 +398,9 @@ class _DeleteAccountSheetState extends ConsumerState<DeleteAccountSheet> {
         OutlinedButton.icon(
           onPressed: (_backingUp || _deleting) ? null : _backup,
           icon: const Icon(Icons.ios_share_rounded),
-          label: Text(_backingUp ? 'Menyiapkan backup...' : 'Simpan backup dulu'),
+          label: Text(
+            _backingUp ? 'Menyiapkan backup...' : 'Simpan backup dulu',
+          ),
         ),
         const SizedBox(height: 10),
         FilledButton(

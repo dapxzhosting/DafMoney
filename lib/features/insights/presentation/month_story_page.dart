@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -28,8 +27,8 @@ class MonthStoryPage extends StatefulWidget {
     return PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 450),
       reverseTransitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (_, __, ___) => MonthStoryPage(report: report),
-      transitionsBuilder: (_, animation, __, child) {
+      pageBuilder: (_, _, _) => MonthStoryPage(report: report),
+      transitionsBuilder: (_, animation, _, child) {
         final curved = CurvedAnimation(
           parent: animation,
           curve: Curves.easeOutCubic,
@@ -542,7 +541,7 @@ class _TopBar extends StatelessWidget {
                             )
                           : AnimatedBuilder(
                               animation: controller,
-                              builder: (_, __) => LinearProgressIndicator(
+                              builder: (_, _) => LinearProgressIndicator(
                                 value: controller.value,
                                 minHeight: 3,
                                 color: Colors.white,
@@ -639,13 +638,11 @@ class _CountUp extends StatelessWidget {
     required this.value,
     required this.style,
     this.delay = Duration.zero,
-    this.prefix = '',
   });
 
   final int value;
   final TextStyle style;
   final Duration delay;
-  final String prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -653,10 +650,10 @@ class _CountUp extends StatelessWidget {
       tween: Tween(begin: 0, end: value.toDouble()),
       duration: const Duration(milliseconds: 1100),
       curve: Curves.easeOutCubic,
-      builder: (_, v, __) => FittedBox(
+      builder: (_, v, _) => FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
-        child: Text('$prefix${Fmt.rupiah(v.round())}', style: style),
+        child: Text(Fmt.rupiah(v.round()), style: style),
       ),
     ).animate(delay: delay).fadeIn(duration: 300.ms);
   }
@@ -796,7 +793,7 @@ class _TotalsSlide extends StatelessWidget {
                         tween: Tween(begin: 0, end: ratio),
                         duration: Duration(milliseconds: 900 + delayMs),
                         curve: Curves.easeOutCubic,
-                        builder: (_, v, __) => FractionallySizedBox(
+                        builder: (_, v, _) => FractionallySizedBox(
                           widthFactor: v.clamp(0.0, 1.0).toDouble(),
                           child: const ColoredBox(color: Colors.white),
                         ),
@@ -970,7 +967,7 @@ class _CategoryBar extends StatelessWidget {
                       tween: Tween(begin: 0, end: fraction),
                       duration: Duration(milliseconds: 900 + delayMs),
                       curve: Curves.easeOutCubic,
-                      builder: (_, v, __) => FractionallySizedBox(
+                      builder: (_, v, _) => FractionallySizedBox(
                         widthFactor: v.clamp(0.0, 1.0).toDouble(),
                         child: const ColoredBox(color: Colors.white),
                       ),
@@ -1053,7 +1050,7 @@ class _WeeksSlide extends StatelessWidget {
                               ),
                               duration: Duration(milliseconds: 800 + i * 120),
                               curve: Curves.easeOutBack,
-                              builder: (_, v, __) => FractionallySizedBox(
+                              builder: (_, v, _) => FractionallySizedBox(
                                 heightFactor: v.clamp(0.02, 1.0).toDouble(),
                                 widthFactor: 1,
                                 child: Container(
@@ -1200,7 +1197,7 @@ class _OutroSlide extends StatelessWidget {
                 tween: Tween(begin: 0, end: shown),
                 duration: const Duration(milliseconds: 1400),
                 curve: Curves.easeOutCubic,
-                builder: (_, v, __) => SizedBox(
+                builder: (_, v, _) => SizedBox(
                   width: 190,
                   height: 190,
                   child: CustomPaint(

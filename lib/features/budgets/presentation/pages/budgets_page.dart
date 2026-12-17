@@ -255,7 +255,7 @@ class _Ring extends StatelessWidget {
         tween: Tween<double>(begin: 0, end: value.clamp(0.0, 1.0).toDouble()),
         duration: const Duration(milliseconds: 800),
         curve: Curves.easeOutCubic,
-        builder: (_, v, __) => Stack(
+        builder: (_, v, _) => Stack(
           fit: StackFit.expand,
           children: [
             CircularProgressIndicator(
@@ -296,7 +296,7 @@ class _Bar extends StatelessWidget {
         tween: Tween<double>(begin: 0, end: value.clamp(0.0, 1.0).toDouble()),
         duration: const Duration(milliseconds: 700),
         curve: Curves.easeOutCubic,
-        builder: (_, v, __) => LinearProgressIndicator(
+        builder: (_, v, _) => LinearProgressIndicator(
           value: v,
           minHeight: 10,
           color: color,

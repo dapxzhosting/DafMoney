@@ -41,9 +41,8 @@ class AmountKeypad extends StatelessWidget {
   }
 
   Widget _digit(BuildContext context, String label) {
-    final style = Theme.of(context).textTheme.titleLarge?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
+    final style = Theme.of(context).textTheme.titleLarge
+        ?.copyWith(fontWeight: FontWeight.w700);
     return _key(
       context,
       child: Text(label, style: style),

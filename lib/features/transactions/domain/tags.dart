@@ -6,7 +6,8 @@ List<String> extractTags(String note) => [
   for (final m in _tagPattern.allMatches(note)) m.group(1)!.toLowerCase(),
 ];
 
-bool hasTag(MoneyTransaction t, String tag) => extractTags(t.note).contains(tag);
+bool hasTag(MoneyTransaction t, String tag) =>
+    extractTags(t.note).contains(tag);
 
 List<String> topTags(Iterable<MoneyTransaction> history, {int limit = 12}) {
   final counts = <String, int>{};

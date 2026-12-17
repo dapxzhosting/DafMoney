@@ -24,9 +24,13 @@ abstract class CsvCodec {
   static String encode(List<List<Object?>> rows) {
     final sb = StringBuffer();
     for (final row in rows) {
-      sb.write(row
-            .map((v) => encodeField(v is String ? sanitizeCell(v) : '${v ?? ''}'))
-            .join(','));
+      sb.write(
+        row
+            .map(
+              (v) => encodeField(v is String ? sanitizeCell(v) : '${v ?? ''}'),
+            )
+            .join(','),
+      );
       sb.write('\r\n');
     }
     return sb.toString();

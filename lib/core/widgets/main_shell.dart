@@ -20,7 +20,11 @@ class MainShell extends ConsumerWidget {
       'Dompet',
     ),
     (Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, 'Anggaran'),
-    (Icons.insert_chart_outlined_rounded, Icons.insert_chart_rounded, 'Laporan'),
+    (
+      Icons.insert_chart_outlined_rounded,
+      Icons.insert_chart_rounded,
+      'Laporan',
+    ),
   ];
 
   @override
@@ -89,7 +93,10 @@ class _Dock extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 380),
                   curve: Curves.easeOutCubic,
-                  margin: const EdgeInsets.symmetric(vertical: 9, horizontal: 3),
+                  margin: const EdgeInsets.symmetric(
+                    vertical: 9,
+                    horizontal: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: i == index
                         ? cs.primary.withValues(alpha: 0.18)

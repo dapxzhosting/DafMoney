@@ -59,9 +59,10 @@ class WalletRepository {
 
   Future<void> adjustInitialBalance(String uid, String id, int delta) {
     return writeSafe(
-      () => _col(uid).doc(id).update({
-        'initialBalance': FieldValue.increment(delta),
-      }),
+      () =>
+          _col(uid)
+              .doc(id)
+              .update({'initialBalance': FieldValue.increment(delta)}),
     );
   }
 
@@ -110,8 +111,6 @@ class WalletRepository {
       await writeSafe(() => batch.commit());
     }
     final txCol = _user(uid).collection('transactions');
-    // Dokumen yang sudah pernah diproses: kalau muncul lagi berarti commit
-    // sebelumnya gagal (mis. ditolak rules), jadi hentikan, jangan berputar.
     final handled = <String>{};
     while (true) {
       final snap = await txCol

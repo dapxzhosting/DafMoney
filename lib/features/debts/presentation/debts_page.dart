@@ -5,7 +5,6 @@ import '../../../core/constants/app_images.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/snackbar.dart';
-import '../../../core/widgets/animated_amount.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -260,7 +259,7 @@ class _DebtCard extends ConsumerWidget {
                   tween: Tween(begin: 0, end: debt.progress),
                   duration: Motion.slow,
                   curve: Motion.enter,
-                  builder: (_, v, __) => ClipRRect(
+                  builder: (_, v, _) => ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
                       value: v,

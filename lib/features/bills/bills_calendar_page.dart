@@ -117,13 +117,19 @@ class _BillsCalendarPageState extends ConsumerState<BillsCalendarPage> {
     final today = _today();
     final shown = _selected == null
         ? events
-        : [for (final e in events) if (e.date == _selected) e];
+        : [
+            for (final e in events)
+              if (e.date == _selected) e,
+          ];
 
     Widget cell(int index) {
       final day = index - offset + 1;
       if (day < 1 || day > days) return const SizedBox.shrink();
       final date = DateTime(_month.year, _month.month, day);
-      final dayEvents = [for (final e in events) if (e.date == date) e];
+      final dayEvents = [
+        for (final e in events)
+          if (e.date == date) e,
+      ];
       final selected = _selected == date;
       final isToday = date == today;
       return GestureDetector(
@@ -185,7 +191,9 @@ class _BillsCalendarPageState extends ConsumerState<BillsCalendarPage> {
                 child: Center(
                   child: Text(
                     Fmt.monthYear(_month),
-                    style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    style: tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -199,11 +207,19 @@ class _BillsCalendarPageState extends ConsumerState<BillsCalendarPage> {
           Row(
             children: [
               Expanded(
-                child: _Stat(label: 'Perlu disiapkan', value: out, color: fin.expense),
+                child: _Stat(
+                  label: 'Perlu disiapkan',
+                  value: out,
+                  color: fin.expense,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _Stat(label: 'Akan masuk', value: inc, color: fin.income),
+                child: _Stat(
+                  label: 'Akan masuk',
+                  value: inc,
+                  color: fin.income,
+                ),
               ),
             ],
           ),
@@ -273,9 +289,7 @@ class _BillsCalendarPageState extends ConsumerState<BillsCalendarPage> {
             AppCard(
               child: ListTile(
                 leading: Icon(
-                  e.debt
-                      ? Icons.handshake_rounded
-                      : Icons.event_repeat_rounded,
+                  e.debt ? Icons.handshake_rounded : Icons.event_repeat_rounded,
                   color: e.income ? fin.income : fin.expense,
                 ),
                 title: Text(

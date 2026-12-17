@@ -29,6 +29,9 @@ void main() {
   test('tidak mengingatkan bila hari ini sudah dicatat', () {
     final history = [for (var d = 1; d <= 30; d++) _tx(DateTime(2026, 11, d))];
     expect(detectMissed(history: history, day: DateTime(2026, 11, 30)), isNull);
-    expect(detectMissed(history: history, day: DateTime(2026, 12, 1)), isNotNull);
+    expect(
+      detectMissed(history: history, day: DateTime(2026, 12, 1)),
+      isNotNull,
+    );
   });
 }

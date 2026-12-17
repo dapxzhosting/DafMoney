@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_card.dart';
 
 class SettingsGroup extends StatelessWidget {

@@ -90,8 +90,10 @@ class TemplatesNotifier extends Notifier<List<TxTemplate>> {
   Future<void> add(TxTemplate template) =>
       _persist([...state, template].take(12).toList());
 
-  Future<void> remove(String id) =>
-      _persist([for (final t in state) if (t.id != id) t]);
+  Future<void> remove(String id) => _persist([
+    for (final t in state)
+      if (t.id != id) t,
+  ]);
 }
 
 final templatesProvider = NotifierProvider<TemplatesNotifier, List<TxTemplate>>(

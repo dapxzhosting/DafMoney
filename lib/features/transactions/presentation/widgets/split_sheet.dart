@@ -126,8 +126,9 @@ class _SplitSheetState extends State<_SplitSheet> {
                     Expanded(
                       flex: 5,
                       child: DropdownButtonFormField<String>(
+                        key: ObjectKey(_rows[i]),
                         isExpanded: true,
-                        value: _rows[i].categoryId,
+                        initialValue: _rows[i].categoryId,
                         decoration: const InputDecoration(labelText: 'Kategori'),
                         items: [
                           for (final c in widget.options)

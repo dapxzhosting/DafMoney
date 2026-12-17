@@ -29,7 +29,7 @@ class AllocationPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                value: selected,
+                initialValue: selected,
                 decoration: const InputDecoration(labelText: 'Dompet tujuan'),
                 items: [
                   for (final w in options)

@@ -61,7 +61,10 @@ class HeroHeader extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    if (leading != null) ...[leading!, const SizedBox(width: 14)],
+                    if (leading != null) ...[
+                      leading!,
+                      const SizedBox(width: 14),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

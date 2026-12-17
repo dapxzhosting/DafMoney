@@ -328,9 +328,6 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                           (numericQuery &&
                               t.amount.toString().contains(qDigits));
                     }).toList();
-                    final filtering =
-                        _filter != null || q.isNotEmpty || _adv.isActive;
-
                     if (list.isEmpty) {
                       return EmptyState(
                         image: AppImages.transactionEmpty,
@@ -510,26 +507,6 @@ class _ResultSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final fin = context.finance;
-
-    Widget amount(String sign, int v, Color c) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(sign, style: tt.labelMedium?.copyWith(color: c)),
-        AnimatedAmount(
-          value: v,
-          maskable: false,
-          duration: const Duration(milliseconds: 600),
-          style: tt.labelMedium?.copyWith(
-            color: c,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
-    );
-
     final net = row.income - row.expense;
     return HeroHeader(
           margin: const EdgeInsets.only(bottom: 14),

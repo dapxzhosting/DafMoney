@@ -14,11 +14,7 @@ import 'tx_template.dart';
 class TemplateStrip extends ConsumerWidget {
   const TemplateStrip({super.key});
 
-  Future<void> _use(
-    BuildContext context,
-    WidgetRef ref,
-    TxTemplate t,
-  ) async {
+  Future<void> _use(BuildContext context, WidgetRef ref, TxTemplate t) async {
     final cats = ref.read(categoriesProvider).valueOrNull ?? const [];
     if (!cats.any((c) => c.id == t.categoryId)) {
       context.showSnack('Kategori template sudah dihapus.', error: true);

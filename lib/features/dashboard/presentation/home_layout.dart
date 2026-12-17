@@ -105,9 +105,7 @@ class HomeLayoutPage extends ConsumerWidget {
       body: ReorderableListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
         onReorderStart: (_) => HapticFeedback.selectionClick(),
-        onReorder: (from, to) {
-          notifier.move(from, to > from ? to - 1 : to);
-        },
+        onReorderItem: notifier.move,
         children: [
           for (var i = 0; i < layout.order.length; i++)
             Padding(

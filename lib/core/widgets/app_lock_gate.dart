@@ -41,7 +41,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   bool _initialLocked() {
-    final uid = ref.read(uidProvider) ??
+    final uid =
+        ref.read(uidProvider) ??
         ref.read(firebaseAuthProvider).currentUser?.uid;
     if (uid == null) return false;
     final prefs = ref.read(sharedPrefsProvider);
@@ -99,9 +100,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               ? 'Masukkan PIN atau ketuk "Buka kunci" untuk sidik jari.'
               : 'Verifikasi dibatalkan. Ketuk "Buka kunci" untuk mencoba lagi.';
         case AuthResult.unavailable:
-          _message = hasPin
-              ? 'Masukkan PIN DafMoney untuk membuka.'
-              : 'Kunci layar perangkat tidak aktif. Aktifkan sidik jari atau PIN di pengaturan perangkat, atau keluar dari akun.';
+          _message = hasPin ? 'Masukkan PIN DafMoney untuk membuka.' : 'Kunci layar perangkat tidak aktif. Aktifkan sidik jari atau PIN di pengaturan perangkat, atau keluar dari akun.';
       }
     });
   }
@@ -152,7 +151,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               pinVerify: hasPin
                   ? ref.read(appPinProvider.notifier).verify
                   : null,
-              pinLength: hasPin ? ref.read(appPinProvider.notifier).length : null,
+              pinLength: hasPin
+                  ? ref.read(appPinProvider.notifier).length
+                  : null,
               onPinOk: () => setState(() {
                 _locked = false;
                 _message = null;
@@ -195,69 +196,74 @@ class _LockScreen extends StatelessWidget {
           child: Center(
             child: SingleChildScrollView(
               child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.6, end: 1),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeOutBack,
-                    builder: (_, v, child) =>
-                        Transform.scale(scale: v, child: child),
-                    child: Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        color: cs.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.lock_rounded,
-                        size: 44,
-                        color: cs.onPrimaryContainer,
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.6, end: 1),
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.easeOutBack,
+                      builder: (_, v, child) =>
+                          Transform.scale(scale: v, child: child),
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.lock_rounded,
+                          size: 44,
+                          color: cs.onPrimaryContainer,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'DafMoney terkunci',
-                    style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    message ?? 'Verifikasi untuk melihat data keuangan Anda.',
-                    textAlign: TextAlign.center,
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 28),
-                  if (biometric) SizedBox(
-                    width: 240,
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        onUnlock();
-                      },
-                      icon: const Icon(Icons.fingerprint_rounded),
-                      label: const Text('Buka kunci'),
+                    const SizedBox(height: 24),
+                    Text(
+                      'DafMoney terkunci',
+                      style: tt.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  if (pinVerify != null && onPinOk != null) ...[
-                    const SizedBox(height: 16),
-                    _PinEntry(
-                      verify: pinVerify!,
-                      onOk: onPinOk!,
-                      length: pinLength,
+                    const SizedBox(height: 8),
+                    Text(
+                      message ?? 'Verifikasi untuk melihat data keuangan Anda.',
+                      textAlign: TextAlign.center,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    if (biometric)
+                      SizedBox(
+                        width: 240,
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            onUnlock();
+                          },
+                          icon: const Icon(Icons.fingerprint_rounded),
+                          label: const Text('Buka kunci'),
+                        ),
+                      ),
+                    if (pinVerify != null && onPinOk != null) ...[
+                      const SizedBox(height: 16),
+                      _PinEntry(
+                        verify: pinVerify!,
+                        onOk: onPinOk!,
+                        length: pinLength,
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: onSignOut,
+                      child: const Text('Keluar dari akun'),
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: onSignOut,
-                    child: const Text('Keluar dari akun'),
-                  ),
-                ],
+                ),
               ),
-            ),
             ),
           ),
         ),
@@ -266,9 +272,6 @@ class _LockScreen extends StatelessWidget {
   }
 }
 
-/// Pembatas percobaan PIN yang disimpan permanen, jadi tidak reset saat
-/// aplikasi ditutup paksa. Tiap kelipatan 5 salah beruntun, jeda berlipat dua
-/// (30 dtk, 60 dtk, 2 mnt, ... maksimal 15 mnt). Reset saat PIN benar.
 class PinThrottle {
   PinThrottle._();
 
@@ -341,8 +344,7 @@ class _PinEntryState extends State<_PinEntry> {
     });
   }
 
-  int get _dotCount =>
-      widget.length ?? (_pin.length < 4 ? 4 : _pin.length);
+  int get _dotCount => widget.length ?? (_pin.length < 4 ? 4 : _pin.length);
 
   bool get _blocked {
     final u = _blockedUntil;
@@ -368,9 +370,8 @@ class _PinEntryState extends State<_PinEntry> {
     });
   }
 
-  String _waitText(int seconds) => seconds >= 60
-      ? '${(seconds / 60).ceil()} menit'
-      : '$seconds detik';
+  String _waitText(int seconds) =>
+      seconds >= 60 ? '${(seconds / 60).ceil()} menit' : '$seconds detik';
 
   void _submit() {
     if (_pin.length < 4) return;
@@ -422,9 +423,8 @@ class _PinEntryState extends State<_PinEntry> {
   Widget _num(String d) => _key(
     Text(
       d,
-      style: Theme.of(
-        context,
-      ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.headlineSmall
+          ?.copyWith(fontWeight: FontWeight.w600),
     ),
     () => _digit(d),
   );

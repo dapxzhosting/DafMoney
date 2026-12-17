@@ -31,9 +31,11 @@ class MissedHabit {
 
 int _median(List<int> values) => (values.toList()..sort())[values.length ~/ 2];
 
-int _gap(DateTime a, DateTime b) => DateTime.utc(b.year, b.month, b.day)
-    .difference(DateTime.utc(a.year, a.month, a.day))
-    .inDays;
+int _gap(DateTime a, DateTime b) => DateTime.utc(
+  b.year,
+  b.month,
+  b.day,
+).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
 
 String _routineKey(EntryType type, String categoryId, String note) =>
     '${type.name}|$categoryId|${note.trim().toLowerCase()}';

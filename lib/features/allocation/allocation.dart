@@ -20,7 +20,10 @@ class AllocationState {
 
   int get totalPercent => rules.fold(0, (s, r) => s + r.percent);
 
-  List<({String walletId, int amount})> plan(int income, String sourceWalletId) {
+  List<({String walletId, int amount})> plan(
+    int income,
+    String sourceWalletId,
+  ) {
     return [
       for (final r in rules)
         if (r.walletId != sourceWalletId && income * r.percent ~/ 100 > 0)
@@ -95,11 +98,15 @@ class AllocationNotifier extends Notifier<AllocationState> {
   Future<void> removeRule(String walletId) => _persist(
     AllocationState(
       active: state.active,
-      rules: [for (final r in state.rules) if (r.walletId != walletId) r],
+      rules: [
+        for (final r in state.rules)
+          if (r.walletId != walletId) r,
+      ],
     ),
   );
 }
 
-final allocationProvider = NotifierProvider<AllocationNotifier, AllocationState>(
-  AllocationNotifier.new,
-);
+final allocationProvider =
+    NotifierProvider<AllocationNotifier, AllocationState>(
+      AllocationNotifier.new,
+    );

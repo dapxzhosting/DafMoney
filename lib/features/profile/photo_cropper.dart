@@ -65,7 +65,8 @@ class _CropPageState extends State<_CropPage> {
     setState(() => _busy = true);
     try {
       final boundary =
-          _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          _boundary.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
       for (final target in const [512.0, 384.0, 256.0]) {
         final image = await boundary.toImage(pixelRatio: target / view);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -83,9 +84,9 @@ class _CropPageState extends State<_CropPage> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal memotong foto.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Gagal memotong foto.')));
       }
     }
     if (mounted) setState(() => _busy = false);
@@ -170,9 +171,8 @@ class _CropPageState extends State<_CropPage> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: Text(
                     'Geser dan cubit untuk mengepaskan foto',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.white70,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Colors.white70),
                   ),
                 ),
                 SafeArea(
@@ -224,9 +224,10 @@ class _MaskPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final full = Path()..addRect(Offset.zero & size);
-    final hole = Path()
-      ..addOval(Rect.fromLTWH(0, 0, size.width, size.height));
-    final dim = circle ? Path.combine(PathOperation.difference, full, hole) : Path();
+    final hole = Path()..addOval(Rect.fromLTWH(0, 0, size.width, size.height));
+    final dim = circle
+        ? Path.combine(PathOperation.difference, full, hole)
+        : Path();
     canvas.drawPath(dim, Paint()..color = Colors.black.withValues(alpha: 0.55));
     final line = Paint()
       ..color = Colors.white

@@ -113,10 +113,6 @@ class TransactionRepository {
     return ref.id;
   }
 
-  /// Seperti [add], tetapi menunggu konfirmasi server (maks [wait]) supaya
-  /// penolakan seperti permission-denied tidak ditelan diam-diam.
-  /// Mengembalikan true bila sudah terkonfirmasi, false bila masih antre
-  /// (mis. offline) dan akan dikirim otomatis saat online.
   Future<bool> addConfirmed(
     String uid, {
     required EntryType type,

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_images.dart';
 import '../../../core/models/entry_type.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/snackbar.dart';
 import '../../../core/widgets/async_view.dart';
@@ -136,7 +135,10 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               final tag = tags.contains(_tag) ? _tag : null;
               final all = tag == null
                   ? raw
-                  : [for (final t in raw) if (hasTag(t, tag)) t];
+                  : [
+                      for (final t in raw)
+                        if (hasTag(t, tag)) t,
+                    ];
               if (raw.isEmpty) {
                 return const Padding(
                   padding: EdgeInsets.only(top: 40),
@@ -149,7 +151,6 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                 );
               }
               final summary = summarize(all);
-              final fin = context.finance;
               final months =
                   (lastDay.year - range.start.year) * 12 +
                   lastDay.month -

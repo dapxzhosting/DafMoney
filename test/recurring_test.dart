@@ -58,16 +58,19 @@ void main() {
       );
     });
 
-    test('null bila waktunya sudah lewat (harian, atau jatuh tempo hari ini)', () {
-      expect(
-        reminderTime(DateTime(2026, 11, 27), DateTime(2026, 11, 26, 14)),
-        isNull,
-      );
-      expect(
-        reminderTime(DateTime(2026, 11, 26), DateTime(2026, 11, 26, 8)),
-        isNull,
-      );
-    });
+    test(
+      'null bila waktunya sudah lewat (harian, atau jatuh tempo hari ini)',
+      () {
+        expect(
+          reminderTime(DateTime(2026, 11, 27), DateTime(2026, 11, 26, 14)),
+          isNull,
+        );
+        expect(
+          reminderTime(DateTime(2026, 11, 26), DateTime(2026, 11, 26, 8)),
+          isNull,
+        );
+      },
+    );
   });
 
   group('dueDates', () {
@@ -123,23 +126,26 @@ void main() {
       );
     });
 
-    test('bulanan sejak Januari diubah ke mingguan: tidak mundur ke Januari', () {
-      final next = firstOccurrenceOnOrAfter(
-        start: DateTime(2026, 1, 15),
-        today: DateTime(2026, 11, 25),
-        frequency: Frequency.weekly,
-        anchorDay: 15,
-      );
-      expect(next.isBefore(DateTime(2026, 11, 25)), isFalse);
-      expect(next.difference(DateTime(2026, 11, 25)).inDays, lessThan(7));
-      final due = dueDates(
-        next: next,
-        today: DateTime(2026, 11, 25),
-        frequency: Frequency.weekly,
-        anchorDay: 15,
-      );
-      expect(due.length, lessThanOrEqualTo(1));
-    });
+    test(
+      'bulanan sejak Januari diubah ke mingguan: tidak mundur ke Januari',
+      () {
+        final next = firstOccurrenceOnOrAfter(
+          start: DateTime(2026, 1, 15),
+          today: DateTime(2026, 11, 25),
+          frequency: Frequency.weekly,
+          anchorDay: 15,
+        );
+        expect(next.isBefore(DateTime(2026, 11, 25)), isFalse);
+        expect(next.difference(DateTime(2026, 11, 25)).inDays, lessThan(7));
+        final due = dueDates(
+          next: next,
+          today: DateTime(2026, 11, 25),
+          frequency: Frequency.weekly,
+          anchorDay: 15,
+        );
+        expect(due.length, lessThanOrEqualTo(1));
+      },
+    );
 
     test('bulanan: ikut tanggal jangkar', () {
       expect(

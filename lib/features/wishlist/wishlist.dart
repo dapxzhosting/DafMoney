@@ -25,12 +25,8 @@ class WishItem {
   final int waitDays;
   final WishStatus status;
 
-  DateTime get readyAt => DateTime(
-    addedAt.year,
-    addedAt.month,
-    addedAt.day + waitDays,
-    9,
-  );
+  DateTime get readyAt =>
+      DateTime(addedAt.year, addedAt.month, addedAt.day + waitDays, 9);
 
   int daysLeft(DateTime now) {
     final left = readyAt.difference(now).inHours / 24;
@@ -103,7 +99,10 @@ class WishlistNotifier extends Notifier<List<WishItem>> {
     if (uid == null) return;
     await ref
         .read(sharedPrefsProvider)
-        .setString('wishlist_$uid', jsonEncode([for (final i in list) i.toJson()]));
+        .setString(
+          'wishlist_$uid',
+          jsonEncode([for (final i in list) i.toJson()]),
+        );
   }
 
   Future<void> add(String name, int price, int waitDays) async {
@@ -135,7 +134,10 @@ class WishlistNotifier extends Notifier<List<WishItem>> {
   }
 
   Future<void> remove(String id) async {
-    await _persist([for (final i in state) if (i.id != id) i]);
+    await _persist([
+      for (final i in state)
+        if (i.id != id) i,
+    ]);
     try {
       await NotificationService.cancel(_notifId(id));
     } catch (_) {}

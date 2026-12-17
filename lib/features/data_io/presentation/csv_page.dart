@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -216,8 +215,9 @@ class _CsvPageState extends ConsumerState<CsvPage> {
             categories: {for (final c in cats) c.id: c},
             wallets: wallets,
             onProgress: (done, total) {
-              if (mounted)
+              if (mounted) {
                 setState(() => _progress = (done: done, total: total));
+              }
             },
           );
       if (!mounted) return;
