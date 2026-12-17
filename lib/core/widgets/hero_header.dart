@@ -13,6 +13,7 @@ class HeroHeader extends StatelessWidget {
     this.trailing,
     this.footer,
     this.margin = EdgeInsets.zero,
+    this.topInset = 0,
   });
 
   final String label;
@@ -23,6 +24,7 @@ class HeroHeader extends StatelessWidget {
   final Widget? trailing;
   final Widget? footer;
   final EdgeInsetsGeometry margin;
+  final double topInset;
 
   @override
   Widget build(BuildContext context) {
@@ -55,16 +57,13 @@ class HeroHeader extends StatelessWidget {
         children: [
           Positioned.fill(child: CustomPaint(painter: _HeroGrid())),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+            padding: EdgeInsets.fromLTRB(20, 18 + topInset, 16, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    if (leading != null) ...[
-                      leading!,
-                      const SizedBox(width: 14),
-                    ],
+                    if (leading != null) ...[leading!, const SizedBox(width: 14)],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
