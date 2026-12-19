@@ -355,6 +355,7 @@ class _ForgotPin extends ConsumerStatefulWidget {
 
 class _ForgotPinState extends ConsumerState<_ForgotPin> {
   final _password = TextEditingController();
+  _ResetStage _stage = _ResetStage.verify;
   bool _busy = false;
   bool _obscure = true;
   String? _error;
@@ -382,7 +383,10 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
       await verify();
       await ref.read(appPinProvider.notifier).clear();
       if (!mounted) return;
-      widget.onReset();
+      setState(() {
+        _stage = _ResetStage.done;
+        _busy = false;
+      });
       return;
     } on AppException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -418,12 +422,45 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
 
   @override
   Widget build(BuildContext context) {
+    final Widget view = switch (_stage) {
+      _ResetStage.verify => _verifyView(context),
+      _ResetStage.done => _ResetDone(
+        key: const ValueKey('done'),
+        onCreate: () => setState(() => _stage = _ResetStage.create),
+        onSkip: widget.onReset,
+      ),
+      _ResetStage.create => _NewPin(
+        key: const ValueKey('create'),
+        onDone: widget.onReset,
+        onSkip: widget.onReset,
+      ),
+    };
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 380),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.06),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: view,
+    );
+  }
+
+  Widget _verifyView(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final auth = ref.read(authRepositoryProvider);
     final usesPassword = auth.usesPassword;
 
     return ConstrainedBox(
+      key: const ValueKey('verify'),
       constraints: const BoxConstraints(maxWidth: 340),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -524,6 +561,158 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
           ),
         ],
       ),
+    );
+  }
+}
+
+enum _ResetStage { verify, done, create }
+
+class _ResetDone extends StatelessWidget {
+  const _ResetDone({super.key, required this.onCreate, required this.onSkip});
+
+  final VoidCallback onCreate;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.elasticOut,
+              builder: (context, t, child) =>
+                  Transform.scale(scale: t.clamp(0.0, 1.2).toDouble(), child: child),
+              child: Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  size: 44,
+                  color: cs.primary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'PIN berhasil direset',
+            textAlign: TextAlign.center,
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Mau buat PIN baru sekarang? PIN melindungi aplikasi saat dibuka dan saat kamu masuk di perangkat lain.',
+            textAlign: TextAlign.center,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: onCreate,
+            icon: const Icon(Icons.pin_rounded),
+            label: const Text('Buat PIN baru'),
+          ),
+          TextButton(onPressed: onSkip, child: const Text('Nanti saja')),
+        ],
+      ),
+    );
+  }
+}
+
+class _NewPin extends ConsumerStatefulWidget {
+  const _NewPin({super.key, required this.onDone, required this.onSkip});
+
+  final VoidCallback onDone;
+  final VoidCallback onSkip;
+
+  @override
+  ConsumerState<_NewPin> createState() => _NewPinState();
+}
+
+class _NewPinState extends ConsumerState<_NewPin> {
+  String? _first;
+  String? _error;
+  int _shake = 0;
+  bool _saving = false;
+
+  void _fail(String message) {
+    setState(() {
+      _error = message;
+      _shake++;
+    });
+  }
+
+  Future<void> _submit(String pin) async {
+    if (_first == null) {
+      if (!AppPinService.isValidFormat(pin)) {
+        _fail('PIN harus 4-6 digit angka');
+        return;
+      }
+      setState(() {
+        _first = pin;
+        _error = null;
+      });
+      return;
+    }
+    if (pin != _first) {
+      _fail('Konfirmasi PIN tidak sama');
+      return;
+    }
+    setState(() => _saving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(appPinProvider.notifier).setPin(pin);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('PIN baru diaktifkan.')),
+    );
+    widget.onDone();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final confirming = _first != null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          confirming ? 'Ulangi PIN baru' : 'Buat PIN baru',
+          style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          confirming
+              ? 'Masukkan PIN yang sama sekali lagi.'
+              : 'Pilih 4-6 digit angka, lalu tekan centang.',
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: 16),
+        PinPad(
+          key: ValueKey(confirming),
+          enabled: !_saving,
+          error: _error,
+          shake: _shake,
+          onInput: () {
+            if (_error != null) setState(() => _error = null);
+          },
+          onSubmit: _submit,
+        ),
+        TextButton(
+          onPressed: _saving ? null : widget.onSkip,
+          child: const Text('Lewati'),
+        ),
+      ],
     );
   }
 }
