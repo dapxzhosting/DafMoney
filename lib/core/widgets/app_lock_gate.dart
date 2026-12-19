@@ -410,7 +410,7 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
           Text(
             usesPassword
                 ? 'Masukkan kata sandi akunmu untuk membuktikan ini kamu. PIN akan dihapus dari akun, dan kamu bisa membuat PIN baru di Pengaturan.'
-                : 'Konfirmasi dengan akun Google yang dipakai di DafMoney. PIN akan dihapus dari akun, dan kamu bisa membuat PIN baru di Pengaturan.',
+                : 'Akun ini masuk dengan Google. Konfirmasi dengan akun Google yang sama untuk mereset PIN. PIN akan dihapus dari akun, dan kamu bisa membuat PIN baru di Pengaturan.',
             style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
@@ -453,9 +453,11 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
                     )
                   : const Text('Reset PIN'),
             ),
-            TextButton(
+            const SizedBox(height: 4),
+            OutlinedButton.icon(
               onPressed: _busy ? null : _sendLink,
-              child: const Text('Lupa kata sandi? Kirim tautan ke email'),
+              icon: const Icon(Icons.mark_email_unread_rounded),
+              label: const Text('Lupa kata sandi? Kirim tautan ke email'),
             ),
           ] else
             FilledButton.icon(
@@ -463,7 +465,7 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
                   ? null
                   : () => _confirm(auth.reauthenticateWithGoogle),
               icon: const Icon(Icons.verified_user_rounded),
-              label: const Text('Konfirmasi dengan Google'),
+              label: const Text('Verifikasi dengan Google'),
             ),
           if (_error != null)
             Padding(
