@@ -1,11 +1,16 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/error/app_exception.dart';
 import '../../core/providers/session_providers.dart';
+import '../../core/providers/shared_prefs_provider.dart';
 import '../transactions/data/receipt_repository.dart';
 import 'photo_cropper.dart';
 import 'photo_viewer.dart';
@@ -14,15 +19,64 @@ import '../transactions/presentation/providers/transaction_providers.dart';
 const _photoId = 'profile_photo';
 
 class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
+  String _pathKey(String uid) => 'profile_photo_path_$uid';
+
+  Uint8List? _readCache(String uid) {
+    final path = ref.read(sharedPrefsProvider).getString(_pathKey(uid));
+    if (path == null) return null;
+    try {
+      final file = File(path);
+      return file.existsSync() ? file.readAsBytesSync() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeCache(String uid, Uint8List? bytes) async {
+    final prefs = ref.read(sharedPrefsProvider);
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final file = File('${dir.path}/profile_photo_$uid.png');
+      if (bytes == null) {
+        if (await file.exists()) await file.delete();
+        await prefs.remove(_pathKey(uid));
+        return;
+      }
+      await file.writeAsBytes(bytes, flush: true);
+      await prefs.setString(_pathKey(uid), file.path);
+    } catch (_) {}
+  }
+
+  Future<Uint8List?> _fetch(String uid, Uint8List? current) async {
+    try {
+      final remote = await ref
+          .read(receiptRepositoryProvider)
+          .fetch(uid, _photoId);
+      await _writeCache(uid, remote);
+      return remote;
+    } catch (_) {
+      return current;
+    }
+  }
+
+  Future<void> _refresh(String uid, Uint8List cached) async {
+    final remote = await _fetch(uid, cached);
+    if (ref.read(uidProvider) != uid) return;
+    if (remote == null || !listEquals(remote, cached)) {
+      state = AsyncData(remote);
+    }
+  }
+
   @override
   Future<Uint8List?> build() async {
     final uid = ref.watch(uidProvider);
     if (uid == null) return null;
-    try {
-      return await ref.read(receiptRepositoryProvider).fetch(uid, _photoId);
-    } catch (_) {
-      return null;
+    final cached = _readCache(uid);
+    if (cached != null) {
+      unawaited(_refresh(uid, cached));
+      return cached;
     }
+    return _fetch(uid, null);
   }
 
   Future<Uint8List?> choose(ImageSource source) async {
@@ -46,6 +100,7 @@ class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
     try {
       ReceiptRepository.ensureSize(bytes);
       await ref.read(receiptRepositoryProvider).save(uid, _photoId, bytes);
+      await _writeCache(uid, bytes);
       state = AsyncData(bytes);
       return null;
     } on AppException catch (e) {
@@ -60,6 +115,7 @@ class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
     if (uid == null) return null;
     try {
       await ref.read(receiptRepositoryProvider).delete(uid, _photoId);
+      await _writeCache(uid, null);
       state = const AsyncData(null);
       return null;
     } on AppException catch (e) {

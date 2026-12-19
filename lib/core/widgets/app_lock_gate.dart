@@ -216,7 +216,9 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final user = ref.watch(authStateProvider).valueOrNull;
+    final user =
+        ref.watch(authStateProvider).valueOrNull ??
+        ref.read(firebaseAuthProvider).currentUser;
     final profile = ref.watch(userProfileProvider).valueOrNull;
     final name = (profile?.name.trim().isNotEmpty ?? false)
         ? profile!.name.trim()
@@ -255,12 +257,35 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
                       horizontal: 24,
                       vertical: 16,
                     ),
-                    child: _forgot && widget.onPinOk != null
-                        ? _ForgotPin(
-                            onBack: () => setState(() => _forgot = false),
-                            onReset: widget.onPinOk!,
-                          )
-                        : Column(
+                    child: AnimatedSize(
+                      duration: const Duration(milliseconds: 340),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 380),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) {
+                          final forgot = child.key == const ValueKey('forgot');
+                          return FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: Offset(forgot ? 0.12 : -0.12, 0),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: _forgot && widget.onPinOk != null
+                            ? _ForgotPin(
+                                key: const ValueKey('forgot'),
+                                onBack: () => setState(() => _forgot = false),
+                                onReset: widget.onPinOk!,
+                              )
+                            : Column(
+                            key: const ValueKey('pad'),
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (hasPin)
@@ -305,6 +330,8 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
                               ),
                             ],
                           ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -317,7 +344,7 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
 }
 
 class _ForgotPin extends ConsumerStatefulWidget {
-  const _ForgotPin({required this.onBack, required this.onReset});
+  const _ForgotPin({super.key, required this.onBack, required this.onReset});
 
   final VoidCallback onBack;
   final VoidCallback onReset;
@@ -467,29 +494,84 @@ class _ForgotPinState extends ConsumerState<_ForgotPin> {
               icon: const Icon(Icons.verified_user_rounded),
               label: const Text('Verifikasi dengan Google'),
             ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: tt.bodySmall?.copyWith(color: cs.error),
-              ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 320),
+              switchInCurve: Curves.easeOutCubic,
+              child: _info != null
+                  ? _Notice(
+                      key: ValueKey(_info),
+                      icon: Icons.mark_email_read_rounded,
+                      text: _info!,
+                      color: cs.primary,
+                    )
+                  : _error != null
+                  ? _Notice(
+                      key: ValueKey(_error),
+                      icon: Icons.error_outline_rounded,
+                      text: _error!,
+                      color: cs.error,
+                    )
+                  : const SizedBox(key: ValueKey('none'), width: double.infinity),
             ),
-          if (_info != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _info!,
-                textAlign: TextAlign.center,
-                style: tt.bodySmall?.copyWith(color: cs.primary),
-              ),
-            ),
+          ),
           TextButton(
             onPressed: _busy ? null : widget.onBack,
             child: const Text('Kembali'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({
+    super.key,
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0).toDouble(),
+        child: Transform.scale(scale: 0.92 + 0.08 * t, child: child),
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: color, height: 1.4),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
