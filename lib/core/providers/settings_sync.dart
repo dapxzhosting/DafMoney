@@ -18,6 +18,7 @@ import 'quick_entry_provider.dart';
 import 'reminder_provider.dart';
 import 'shared_prefs_provider.dart';
 import 'sound_provider.dart';
+import 'login_lock.dart';
 
 class SyncedKey {
   const SyncedKey(this.name, {this.perUser = false});
@@ -128,9 +129,20 @@ class SettingsSync {
       _localNames = _snapshot(prefs, uid).keys.toSet();
       _ready = true;
       if (changed) _reload();
+      _lockAfterLogin();
       _timer = Timer.periodic(const Duration(seconds: 30), (_) => push());
       await push();
-    } catch (_) {}
+    } catch (_) {
+      _lockAfterLogin();
+    }
+  }
+
+  void _lockAfterLogin() {
+    if (!_ref.read(loginLockPendingProvider)) return;
+    _ref.read(loginLockPendingProvider.notifier).state = false;
+    if (_ref.read(appPinProvider)) {
+      _ref.read(loginLockRequestProvider.notifier).state++;
+    }
   }
 
   void _reload() {

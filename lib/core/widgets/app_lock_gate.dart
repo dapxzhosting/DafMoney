@@ -15,6 +15,11 @@ import '../services/screen_security_service.dart';
 import '../services/widget_service.dart';
 import 'hero_header.dart';
 import 'pin_pad.dart';
+import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/profile/profile_photo.dart';
+import '../../features/settings/presentation/providers/settings_providers.dart';
+import '../error/app_exception.dart';
+import '../providers/login_lock.dart';
 
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({super.key, required this.child});
@@ -31,6 +36,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   bool _authenticating = false;
   DateTime? _leftAt;
   String? _message;
+  bool _loginLock = false;
 
   @override
   void initState() {
@@ -80,7 +86,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   Future<void> _unlock() async {
-    if (_authenticating) return;
+    if (_authenticating || _loginLock) return;
     final hasPin = ref.read(appPinProvider);
     if (hasPin && !ref.read(appLockEnabledProvider)) {
       setState(() => _message = 'Masukkan PIN DafMoney untuk membuka.');
@@ -115,11 +121,25 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     await ref.read(appPinProvider.notifier).clear();
     await ref.read(firebaseAuthProvider).signOut();
     await WidgetService.clear();
-    if (mounted) setState(() => _locked = false);
+    if (mounted) {
+      setState(() {
+        _locked = false;
+        _loginLock = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(loginLockRequestProvider, (prev, next) {
+      if (_locked) return;
+      ScreenSecurityService.setSecure(true);
+      setState(() {
+        _locked = true;
+        _loginLock = true;
+        _message = 'Masukkan PIN akun untuk melanjutkan.';
+      });
+    });
     ref.listen<bool>(appPinProvider, (prev, next) {
       ScreenSecurityService.setSecure(next || ref.read(appLockEnabledProvider));
     });
@@ -149,7 +169,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
             child: _LockScreen(
               message: _message,
               onUnlock: _unlock,
-              biometric: biometric || !hasPin,
+              biometric: (biometric || !hasPin) && !_loginLock,
               onSignOut: _signOut,
               pinVerify: hasPin
                   ? ref.read(appPinProvider.notifier).verify
@@ -157,6 +177,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               pinLength: hasPin ? ref.read(appPinProvider.notifier).length : null,
               onPinOk: () => setState(() {
                 _locked = false;
+                _loginLock = false;
                 _message = null;
               }),
             ),
@@ -166,7 +187,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 }
 
-class _LockScreen extends StatelessWidget {
+class _LockScreen extends ConsumerStatefulWidget {
   const _LockScreen({
     required this.message,
     required this.onUnlock,
@@ -186,9 +207,24 @@ class _LockScreen extends StatelessWidget {
   final VoidCallback? onPinOk;
 
   @override
+  ConsumerState<_LockScreen> createState() => _LockScreenState();
+}
+
+class _LockScreenState extends ConsumerState<_LockScreen> {
+  bool _forgot = false;
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final hasPin = pinVerify != null && onPinOk != null;
+    final user = ref.watch(authStateProvider).valueOrNull;
+    final profile = ref.watch(userProfileProvider).valueOrNull;
+    final name = (profile?.name.trim().isNotEmpty ?? false)
+        ? profile!.name.trim()
+        : ((user?.displayName?.trim().isNotEmpty ?? false)
+              ? user!.displayName!.trim()
+              : 'Pengguna');
+    final hasPin = widget.pinVerify != null && widget.onPinOk != null;
+
     return PopScope(
       canPop: false,
       child: Material(
@@ -199,21 +235,17 @@ class _LockScreen extends StatelessWidget {
             children: [
               HeroHeader(
                 topInset: MediaQuery.paddingOf(context).top,
-                label: 'DafMoney',
-                valueText: 'Terkunci',
-                caption: message ?? 'Verifikasi untuk melihat data keuangan Anda.',
-                leading: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.lock_rounded,
-                    color: Colors.white,
-                    size: 28,
-                  ),
+                label: 'Terkunci',
+                valueText: name,
+                caption:
+                    widget.message ??
+                    user?.email ??
+                    'Verifikasi untuk melihat data keuangan Anda.',
+                leading: ProfileAvatar(
+                  radius: 34,
+                  name: name,
+                  background: Colors.white.withValues(alpha: 0.22),
+                  foreground: Colors.white,
                 ),
               ),
               Expanded(
@@ -223,47 +255,239 @@ class _LockScreen extends StatelessWidget {
                       horizontal: 24,
                       vertical: 16,
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (hasPin)
-                          _PinLock(
-                            verify: pinVerify!,
-                            onOk: onPinOk!,
-                            length: pinLength,
-                            onBiometric: biometric ? onUnlock : null,
+                    child: _forgot && widget.onPinOk != null
+                        ? _ForgotPin(
+                            onBack: () => setState(() => _forgot = false),
+                            onReset: widget.onPinOk!,
                           )
-                        else if (biometric)
-                          SizedBox(
-                            width: 260,
-                            child: FilledButton.icon(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                onUnlock();
-                              },
-                              icon: const Icon(Icons.fingerprint_rounded),
-                              label: const Text('Buka kunci'),
-                            ),
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (hasPin)
+                                _PinLock(
+                                  verify: widget.pinVerify!,
+                                  onOk: widget.onPinOk!,
+                                  length: widget.pinLength,
+                                  onBiometric: widget.biometric
+                                      ? widget.onUnlock
+                                      : null,
+                                )
+                              else if (widget.biometric)
+                                SizedBox(
+                                  width: 260,
+                                  child: FilledButton.icon(
+                                    onPressed: () {
+                                      HapticFeedback.lightImpact();
+                                      widget.onUnlock();
+                                    },
+                                    icon: const Icon(Icons.fingerprint_rounded),
+                                    label: const Text('Buka kunci'),
+                                  ),
+                                ),
+                              if (hasPin &&
+                                  widget.biometric &&
+                                  widget.pinLength == null)
+                                TextButton.icon(
+                                  onPressed: widget.onUnlock,
+                                  icon: const Icon(Icons.fingerprint_rounded),
+                                  label: const Text('Gunakan sidik jari'),
+                                ),
+                              const SizedBox(height: 8),
+                              if (hasPin)
+                                TextButton(
+                                  onPressed: () =>
+                                      setState(() => _forgot = true),
+                                  child: const Text('Lupa PIN?'),
+                                ),
+                              TextButton(
+                                onPressed: widget.onSignOut,
+                                child: const Text('Keluar dari akun'),
+                              ),
+                            ],
                           ),
-                        if (hasPin && biometric && pinLength == null)
-                          TextButton.icon(
-                            onPressed: onUnlock,
-                            icon: const Icon(Icons.fingerprint_rounded),
-                            label: const Text('Gunakan sidik jari'),
-                          ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: onSignOut,
-                          child: const Text('Keluar dari akun'),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ForgotPin extends ConsumerStatefulWidget {
+  const _ForgotPin({required this.onBack, required this.onReset});
+
+  final VoidCallback onBack;
+  final VoidCallback onReset;
+
+  @override
+  ConsumerState<_ForgotPin> createState() => _ForgotPinState();
+}
+
+class _ForgotPinState extends ConsumerState<_ForgotPin> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  bool _obscure = true;
+  String? _error;
+  String? _info;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  String _mask(String email) {
+    final at = email.indexOf('@');
+    if (at <= 1) return email;
+    return '${email[0]}${'*' * (at - 1)}${email.substring(at)}';
+  }
+
+  Future<void> _confirm(Future<void> Function() verify) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      await verify();
+      await ref.read(appPinProvider.notifier).clear();
+      if (!mounted) return;
+      widget.onReset();
+      return;
+    } on AppException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Gagal. Periksa koneksi internet.');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _sendLink() async {
+    final email = ref.read(firebaseAuthProvider).currentUser?.email;
+    if (email == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).sendPasswordReset(email);
+      if (mounted) {
+        setState(
+          () => _info =
+              'Tautan dikirim ke ${_mask(email)}. Atur kata sandi baru lewat tautan itu, lalu masukkan kata sandi barunya di sini untuk mereset PIN.',
+        );
+      }
+    } on AppException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Gagal mengirim email.');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final auth = ref.read(authRepositoryProvider);
+    final usesPassword = auth.usesPassword;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Reset PIN',
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            usesPassword
+                ? 'Masukkan kata sandi akunmu untuk membuktikan ini kamu. PIN akan dihapus dari akun, dan kamu bisa membuat PIN baru di Pengaturan.'
+                : 'Konfirmasi dengan akun Google yang dipakai di DafMoney. PIN akan dihapus dari akun, dan kamu bisa membuat PIN baru di Pengaturan.',
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: 16),
+          if (usesPassword) ...[
+            TextField(
+              controller: _password,
+              obscureText: _obscure,
+              enabled: !_busy,
+              onSubmitted: (_) => _busy || _password.text.isEmpty
+                  ? null
+                  : _confirm(() => auth.reauthenticate(_password.text)),
+              decoration: InputDecoration(
+                labelText: 'Kata sandi akun',
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_rounded,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy
+                  ? null
+                  : () {
+                      if (_password.text.isEmpty) {
+                        setState(() => _error = 'Isi kata sandi dulu.');
+                        return;
+                      }
+                      _confirm(() => auth.reauthenticate(_password.text));
+                    },
+              child: _busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Reset PIN'),
+            ),
+            TextButton(
+              onPressed: _busy ? null : _sendLink,
+              child: const Text('Lupa kata sandi? Kirim tautan ke email'),
+            ),
+          ] else
+            FilledButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () => _confirm(auth.reauthenticateWithGoogle),
+              icon: const Icon(Icons.verified_user_rounded),
+              label: const Text('Konfirmasi dengan Google'),
+            ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: tt.bodySmall?.copyWith(color: cs.error),
+              ),
+            ),
+          if (_info != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _info!,
+                textAlign: TextAlign.center,
+                style: tt.bodySmall?.copyWith(color: cs.primary),
+              ),
+            ),
+          TextButton(
+            onPressed: _busy ? null : widget.onBack,
+            child: const Text('Kembali'),
+          ),
+        ],
       ),
     );
   }

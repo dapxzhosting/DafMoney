@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/firebase_providers.dart';
 import '../../data/auth_repository.dart';
+import '../../../../core/providers/login_lock.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(
@@ -24,10 +25,19 @@ class AuthController extends AsyncNotifier<void> {
     return !state.hasError;
   }
 
-  Future<bool> signIn(String email, String password) =>
-      _run(() => _repo.signIn(email: email, password: password));
+  Future<bool> signIn(String email, String password) async {
+    final ok = await _run(
+      () => _repo.signIn(email: email, password: password),
+    );
+    if (ok) ref.read(loginLockPendingProvider.notifier).state = true;
+    return ok;
+  }
 
-  Future<bool> signInWithGoogle() => _run(_repo.signInWithGoogle);
+  Future<bool> signInWithGoogle() async {
+    final ok = await _run(_repo.signInWithGoogle);
+    if (ok) ref.read(loginLockPendingProvider.notifier).state = true;
+    return ok;
+  }
 
   Future<bool> register(String name, String email, String password) =>
       _run(() => _repo.register(name: name, email: email, password: password));
