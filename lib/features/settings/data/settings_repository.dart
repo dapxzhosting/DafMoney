@@ -18,6 +18,8 @@ const accountDataCollections = <String>[
   'debts',
 ];
 
+const profilePhotoDocId = 'profile_photo';
+
 class SettingsRepository {
   SettingsRepository(this._db);
 
@@ -79,16 +81,21 @@ class SettingsRepository {
     var queued = false;
     for (final name in const ['transactions', 'receipts']) {
       final col = _user(uid).collection(name);
-      String? lastFirstId;
+      DocumentSnapshot<Map<String, dynamic>>? cursor;
       while (true) {
-        final snap = await col.limit(400).get();
+        var query = col.limit(400);
+        if (cursor != null) query = query.startAfterDocument(cursor);
+        final snap = await query.get();
         if (snap.docs.isEmpty) break;
-        if (snap.docs.first.id == lastFirstId) break;
-        lastFirstId = snap.docs.first.id;
+        cursor = snap.docs.last;
         final batch = _db.batch();
+        var count = 0;
         for (final d in snap.docs) {
+          if (name == 'receipts' && d.id == profilePhotoDocId) continue;
           batch.delete(d.reference);
+          count++;
         }
+        if (count == 0) continue;
         final commit = batch.commit();
         if (queued) {
           unawaited(commit.catchError((_) {}));

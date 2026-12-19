@@ -11,12 +11,13 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/error/app_exception.dart';
 import '../../core/providers/session_providers.dart';
 import '../../core/providers/shared_prefs_provider.dart';
+import '../settings/data/settings_repository.dart' show profilePhotoDocId;
 import '../transactions/data/receipt_repository.dart';
 import 'photo_cropper.dart';
 import 'photo_viewer.dart';
 import '../transactions/presentation/providers/transaction_providers.dart';
 
-const _photoId = 'profile_photo';
+const _photoId = profilePhotoDocId;
 
 class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
   String _pathKey(String uid) => 'profile_photo_path_$uid';
@@ -76,7 +77,28 @@ class ProfilePhotoNotifier extends AsyncNotifier<Uint8List?> {
       unawaited(_refresh(uid, cached));
       return cached;
     }
-    return _fetch(uid, null);
+    return _fetchFirst(uid);
+  }
+
+  int _retries = 0;
+
+  Future<Uint8List?> _fetchFirst(String uid) async {
+    try {
+      final remote = await ref
+          .read(receiptRepositoryProvider)
+          .fetch(uid, _photoId);
+      await _writeCache(uid, remote);
+      return remote;
+    } catch (_) {
+      if (_retries++ < 3) {
+        Timer(const Duration(seconds: 10), () {
+          try {
+            ref.invalidateSelf();
+          } catch (_) {}
+        });
+      }
+      return null;
+    }
   }
 
   Future<Uint8List?> choose(ImageSource source) async {
